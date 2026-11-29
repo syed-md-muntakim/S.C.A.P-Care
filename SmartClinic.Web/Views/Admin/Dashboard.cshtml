@@ -1,84 +1,35 @@
 @model AdminDashboardViewModel
+@inject Microsoft.AspNetCore.Identity.UserManager<SmartClinic.Web.Models.ApplicationUser> Users
 @{
     ViewData["Title"] = "Admin Dashboard";
-    var modules = new List<(string Title, string Icon, string Sprint)>
-    {
-        ("Doctor Schedule", "bi-calendar-week", "Sprint 1"), ("Bed / Cabin", "bi-hospital", "Sprint 1"),
-        ("Medicine Inventory", "bi-capsule", "Sprint 1"), ("Billing & Invoices", "bi-receipt", "Sprint 2"),
-        ("Reports Export", "bi-file-earmark-spreadsheet", "Sprint 2"), ("Lab Tests", "bi-eyedropper", "Sprint 3"),
-        ("Payments", "bi-credit-card", "Sprint 3"), ("Analytics", "bi-graph-up", "Sprint 4")
-    };
+    var me = await Users.GetUserAsync(User);
+    var hour = ClinicTime.TimeNow.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
-<div class="container py-4">
-    <h3 class="mb-1">Admin Dashboard</h3>
-    <p class="text-muted">Welcome, @User.Identity!.Name</p>
-
-    <div class="row g-3 mb-4">
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">@Model.ApprovedDoctors</div><div class="stat-label">Approved doctors</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">@Model.PendingDoctors.Count</div><div class="stat-label">Pending approvals</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">@Model.TotalPatients</div><div class="stat-label">Registered patients</div></div></div>
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <h5 class="mb-1"><i class="bi bi-capsule me-2"></i>Medicine inventory</h5>
-                    <p class="text-muted mb-2">Review stock levels and expiry alerts.</p>
-                    <div class="d-flex flex-wrap gap-3 small">
-                        <span><strong>@Model.TotalMedicines</strong> medicine records</span>
-                        <span><strong>@Model.LowStockMedicines</strong> low stock</span>
-                        <span><strong>@Model.OutOfStockMedicines</strong> out of stock</span>
-                        <span><strong>@Model.ExpiringSoonMedicines</strong> expiring within 30 days</span>
-                        <span><strong>@Model.ExpiredMedicines</strong> expired</span>
-                    </div>
-                </div>
-                <a asp-controller="MedicineInventory" asp-action="Index" class="btn btn-clinic">
-                    Manage inventory <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-            </div>
-            @if (Model.LowStockMedicines > 0 || Model.OutOfStockMedicines > 0 ||
-                 Model.ExpiringSoonMedicines > 0 || Model.ExpiredMedicines > 0)
-            {
-                <div class="alert alert-warning mt-3 mb-0">
-                    <i class="bi bi-exclamation-triangle me-1"></i>
-                    Inventory needs attention: review low-stock, out-of-stock, expiring and expired medicines.
-                </div>
-            }
+<div class="container-fluid px-lg-4 py-4">
+    <div class="dash-head">
+        <div>
+            <h3 class="mb-1">@greeting, @(me?.FullName ?? "Admin")</h3>
+            <p class="text-muted mb-0">Here is how the clinic is running today, @ClinicTime.Today.Pretty().</p>
+        </div>
+        <div class="dash-actions">
+            <a asp-controller="Appointments" asp-action="Book" class="btn btn-clinic"><i class="bi bi-calendar-plus"></i> Book for a patient</a>
+            <a asp-controller="Queue" asp-action="Index" class="btn btn-outline-clinic"><i class="bi bi-ticket-perforated"></i> Check-in &amp; queue</a>
         </div>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-header fw-semibold">Doctor registration requests</div>
-        @if (!Model.PendingDoctors.Any())
-        {
-            <div class="card-body text-muted">No pending requests.</div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead><tr><th>User ID</th><th>Name</th><th>Specialty</th><th>Email</th><th>Phone</th><th class="text-end">Action</th></tr></thead>
-                    <tbody>
-                    @foreach (var d in Model.PendingDoctors)
-                    {
-                        <tr>
-                            <td>@d.UserName</td><td>@d.FullName</td><td>@d.Specialty</td><td>@d.Email</td><td>@d.PhoneNumber</td>
-                            <td class="text-end">
-                                <form asp-action="ApproveDoctor" asp-route-id="@d.Id" method="post" class="d-inline"><button class="btn btn-sm btn-clinic">Approve</button></form>
-                                <form asp-action="RejectDoctor" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Reject and remove this registration?');"><button class="btn btn-sm btn-outline-danger">Reject</button></form>
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        }
+    @await Component.InvokeAsync("AdminKpis", new { approvedDoctors = Model.ApprovedDoctors, pendingDoctors = Model.PendingDoctors.Count, patients = Model.TotalPatients })
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("PendingDoctors", new { doctors = Model.PendingDoctors })</div>
+        <div class="col-lg-5">@await Component.InvokeAsync("BedOccupancy")</div>
     </div>
-
-    <partial name="_OperationsAdminLinks" />
-    <partial name="_FoundationAdminLinks" />
-
-    <h5 class="mb-3">Modules</h5>
-    <partial name="_ModuleGrid" model="modules" />
+    <div class="row g-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("AppointmentsTrend", new { days = 7 })</div>
+        <div class="col-lg-5">@await Component.InvokeAsync("LowStock")</div>
+    </div>
 </div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard-charts.js" asp-append-version="true"></script>
+}
