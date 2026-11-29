@@ -8,4 +8,7 @@ namespace SmartClinic.Web.Controllers;
 public class DoctorController : Controller
 {
     public IActionResult Dashboard() => View();
+
+    // Live refresh of the queue widget (called by queue-live.js when SignalR reports a change).
+    public IActionResult QueueSnapshot() => ViewComponent("QueueSnapshot");
 }
