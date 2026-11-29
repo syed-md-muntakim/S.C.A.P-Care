@@ -1,0 +1,18 @@
+@model ProfileStatus
+<div class="card h-100">
+    <div class="card-header fw-semibold"><i class="bi bi-person-gear me-1"></i> My profile</div>
+    <div class="card-body">
+        <div class="d-flex justify-content-between small mb-1"><span>Profile completeness</span><strong>@Model.Percent%</strong></div>
+        <div class="progress mb-3" style="height:10px"><div class="progress-bar" role="progressbar" style="width:@(Model.Percent)%;background:var(--brand)" aria-valuenow="@Model.Percent" aria-valuemin="0" aria-valuemax="100"></div></div>
+        @if (Model.Missing.Any())
+        {
+            <div class="small text-muted mb-2">Still missing: @string.Join(", ", Model.Missing)</div>
+            <a asp-controller="PatientAccount" asp-action="Edit" class="btn btn-sm btn-clinic">Complete profile</a>
+        }
+        else
+        {
+            <div class="text-success small"><i class="bi bi-check-circle"></i> Your profile is complete.</div>
+            <a asp-controller="PatientAccount" asp-action="Index" class="btn btn-sm btn-outline-clinic mt-2">View account</a>
+        }
+    </div>
+</div>

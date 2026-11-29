@@ -1,0 +1,23 @@
+@using System.Text.Json
+@model TrendViewModel
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-bar-chart me-1"></i> Appointments, last @Model.Days.Count days</span>
+        <a asp-controller="Appointments" asp-action="Index" asp-route-Scope="all" class="small link-clinic">All bookings</a>
+    </div>
+    <div class="card-body">
+        @if (Model.Total == 0)
+        {
+            <div class="text-muted text-center py-4">No appointments in this period.</div>
+        }
+        else
+        {
+            <div class="chart-box" style="height:240px">
+                <canvas data-chart="bar"
+                        data-labels="@JsonSerializer.Serialize(Model.Days.Select(d => d.Label))"
+                        data-values="@JsonSerializer.Serialize(Model.Days.Select(d => d.Count))"></canvas>
+            </div>
+            <div class="small text-muted mt-2">@Model.Total appointments in total (cancelled ones not counted)</div>
+        }
+    </div>
+</div>

@@ -1,0 +1,9 @@
+@model AdminKpiViewModel
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><a asp-controller="AdminDoctors" asp-action="Index" class="kpi-card"><i class="bi bi-person-badge"></i><div class="stat-value">@Model.ApprovedDoctors</div><div class="stat-label">Approved doctors</div></a></div>
+    <div class="col-6 col-lg-2"><a asp-controller="AdminPatients" asp-action="Index" class="kpi-card"><i class="bi bi-people"></i><div class="stat-value">@Model.Patients</div><div class="stat-label">Patients</div></a></div>
+    <div class="col-6 col-lg-2"><a asp-controller="Appointments" asp-action="Index" asp-route-Scope="today" class="kpi-card"><i class="bi bi-calendar-check"></i><div class="stat-value">@Model.AppointmentsToday</div><div class="stat-label">Appointments today</div></a></div>
+    <div class="col-6 col-lg-2"><a asp-controller="Queue" asp-action="Index" class="kpi-card"><i class="bi bi-ticket-perforated"></i><div class="stat-value">@Model.WaitingNow</div><div class="stat-label">Waiting now</div></a></div>
+    <div class="col-6 col-lg-2"><a asp-controller="Beds" asp-action="Index" class="kpi-card"><i class="bi bi-hospital"></i><div class="stat-value">@Model.BedsAvailable<small class="fs-6 text-muted"> / @Model.BedsTotal</small></div><div class="stat-label">Beds &amp; cabins free</div></a></div>
+    <div class="col-6 col-lg-2"><a asp-controller="MedicineInventory" asp-action="Index" class="kpi-card @(Model.LowStock > 0 ? "kpi-alert" : "")"><i class="bi bi-capsule"></i><div class="stat-value">@Model.LowStock</div><div class="stat-label">Low-stock medicines</div></a></div>
+</div>

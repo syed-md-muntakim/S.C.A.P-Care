@@ -1,0 +1,10 @@
+@model MyQueueViewModel
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-ticket-perforated me-1"></i> Today's token</span>
+        <a asp-controller="Queue" asp-action="MyToken" class="small link-clinic">Details</a>
+    </div>
+    <div class="card-body">
+        <partial name="~/Views/Queue/_MyToken.cshtml" model="Model" />
+    </div>
+</div>
