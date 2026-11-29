@@ -8,4 +8,7 @@ namespace SmartClinic.Web.Controllers;
 public class PatientController : Controller
 {
     public IActionResult Dashboard() => View();
+
+    // Live refresh of the "my token" widget.
+    public IActionResult TokenSnapshot() => ViewComponent("MyTokenToday");
 }
