@@ -15,6 +15,8 @@ public static class ClinicOperationsServiceCollectionExtensions
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IQueueService, QueueService>();
 
+        services.AddScoped<IDashboardService, DashboardService>();   // Sprint 2 #17 dashboard widgets
+
         services.AddSignalR();
         return services;
     }
