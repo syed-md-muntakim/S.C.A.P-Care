@@ -1,30 +1,32 @@
-@using System.Security.Claims
-@inject SmartClinic.Web.Services.IAppointmentService Appointments
-@inject SmartClinic.Web.Services.IQueueService QueueSvc
+@inject Microsoft.AspNetCore.Identity.UserManager<SmartClinic.Web.Models.ApplicationUser> Users
 @{
     ViewData["Title"] = "Doctor Dashboard";
-    var doctorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    var todayCount = await Appointments.CountTodayForDoctorAsync(doctorId);
-    var waitingCount = await QueueSvc.CountWaitingTodayAsync(doctorId);
-    var modules = new List<(string Title, string Icon, string Sprint)>
-    {
-        ("My Schedule", "bi-calendar-week", "Sprint 1"), ("Appointments", "bi-calendar-check", "Sprint 2"),
-        ("Live Queue", "bi-people", "Sprint 2"), ("Telemedicine", "bi-camera-video", "Sprint 3"),
-        ("Patient Records (EMR)", "bi-journal-medical", "Sprint 3"), ("Lab Orders", "bi-eyedropper", "Sprint 3"),
-        ("E-Prescriptions", "bi-file-earmark-medical", "Sprint 4"), ("My Ratings", "bi-star", "Sprint 4")
-    };
+    var me = await Users.GetUserAsync(User);
+    var hour = ClinicTime.TimeNow.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
-<div class="container py-4">
-    <h3 class="mb-1">Doctor Dashboard</h3>
-    <p class="text-muted">Welcome, Dr. @User.Identity!.Name</p>
-    <div class="row g-3 mb-4">
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">@todayCount</div><div class="stat-label">Today's appointments</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">@waitingCount</div><div class="stat-label">Patients in queue</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Pending lab results</div></div></div>
+<div class="container-fluid px-lg-4 py-4">
+    <div class="dash-head">
+        <div>
+            <h3 class="mb-1">@greeting, @NameFormat.Doctor(me?.FullName ?? "Doctor")</h3>
+            <p class="text-muted mb-0">Your day at a glance, @ClinicTime.Today.Pretty().</p>
+        </div>
+        <div class="dash-actions">
+            <a asp-controller="Queue" asp-action="Index" class="btn btn-clinic"><i class="bi bi-people"></i> Open live queue</a>
+            <a asp-controller="DoctorSchedule" asp-action="Index" class="btn btn-outline-clinic"><i class="bi bi-calendar-week"></i> My schedule</a>
+        </div>
     </div>
-    <partial name="_OperationsDoctorLinks" />
-    <partial name="_FoundationDoctorLinks" />
 
-    <h5 class="mb-3">Modules</h5>
-    <partial name="_ModuleGrid" model="modules" />
+    @await Component.InvokeAsync("DoctorKpis")
+
+    <div class="row g-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("TodayTimeline")</div>
+        <div class="col-lg-5">
+            <div id="liveRegion" class="mb-3" data-refresh-url="@Url.Action("QueueSnapshot", "Doctor")">
+                @await Component.InvokeAsync("QueueSnapshot")
+            </div>
+            @await Component.InvokeAsync("ScheduleOverview")
+        </div>
+    </div>
 </div>
+@section Scripts { <partial name="_LiveScripts" /> }
