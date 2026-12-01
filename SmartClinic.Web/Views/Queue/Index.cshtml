@@ -1,12 +1,18 @@
 @model QueueIndexViewModel
-@{ ViewData["Title"] = "Queue & Tokens"; }
+@{
+    ViewData["Title"] = "Queue & Tokens";
+    var export = new ExportLinks("queue", new Dictionary<string, string?> { ["DoctorId"] = Model.IsAdmin ? Model.SelectedDoctorId : null }, "Export log");
+}
 <div class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <h3 class="mb-1">Queue &amp; Tokens</h3>
             <p class="text-muted mb-0">@(Model.IsAdmin ? "Check patients in and watch each doctor's live queue." : "Call patients in token order. The queue updates live.")</p>
         </div>
-        <a asp-action="Board" class="btn btn-outline-clinic"><i class="bi bi-display"></i> Live board</a>
+        <div class="d-flex gap-2">
+            <partial name="_ExportButtons" model="export" />
+            <a asp-action="Board" class="btn btn-outline-clinic"><i class="bi bi-display"></i> Live board</a>
+        </div>
     </div>
 
     @if (Model.IsAdmin)
