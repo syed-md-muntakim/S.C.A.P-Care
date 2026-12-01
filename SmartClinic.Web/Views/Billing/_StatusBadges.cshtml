@@ -1,0 +1,6 @@
+@model (InvoiceStatus Status, bool Overdue, InsuranceClaimStatus Claim)
+@if (Model.Status == InvoiceStatus.Paid) { <span class="badge bg-success">Paid</span> }
+else if (Model.Status == InvoiceStatus.Cancelled) { <span class="badge bg-secondary">Cancelled</span> }
+else { <span class="badge bg-danger">Unpaid</span> @if (Model.Overdue) { <span class="badge bg-warning text-dark">Overdue</span> } }
+@if (Model.Claim == InsuranceClaimStatus.Pending) { <span class="badge badge-sprint" title="Waiting for the insurer to pay">Claim pending</span> }
+else if (Model.Claim == InsuranceClaimStatus.Settled) { <span class="badge bg-info text-dark">Claim settled</span> }

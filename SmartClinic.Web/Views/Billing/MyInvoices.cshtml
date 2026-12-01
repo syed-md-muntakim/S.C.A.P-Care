@@ -1,0 +1,26 @@
+@model List<InvoiceListItem>
+@{ ViewData["Title"] = "My Invoices"; }
+<div class="container-fluid px-lg-4 py-4" style="max-width:1000px">
+    <h3 class="mb-1">My invoices</h3>
+    <p class="text-muted">Your bills, including any discount and insurance cover.</p>
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Insurance</th><th class="text-end">You pay</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">You have no invoices yet.</td></tr> }
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@i.Id" class="link-clinic fw-semibold">@i.Number</a><div class="small text-muted">@i.DoctorName</div></td>
+                    <td>@i.IssueDate.Pretty()</td><td>@i.DueDate.Pretty()</td>
+                    <td class="text-end">@((i.Subtotal - i.DiscountAmount).Money())</td>
+                    <td class="text-end">@(i.InsuranceAmount > 0 ? "- " + i.InsuranceAmount.Money() : "-")</td>
+                    <td class="text-end fw-semibold">@i.TotalPayable.Money()</td>
+                    <td><partial name="_StatusBadges" model="(i.Status, i.IsOverdue, i.InsuranceStatus)" /></td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-clinic">View</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+</div>

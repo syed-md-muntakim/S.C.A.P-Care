@@ -1,0 +1,100 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@model InvoiceFormViewModel
+@{
+    var isEdit = Model.Id is not null;
+    var json = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, Converters = { new JsonStringEnumConverter() } };
+}
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="invoiceForm">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="Id" /><input type="hidden" asp-for="AppointmentId" /><input type="hidden" asp-for="DoctorId" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-3"><div class="card-body">
+                <h6 class="mb-3">Patient</h6>
+                @if (Model.PatientLocked)
+                {
+                    <input type="hidden" asp-for="PatientId" />
+                    <div class="fw-semibold">@Model.PatientName</div>
+                    @if (!string.IsNullOrEmpty(Model.VisitSummary)) { <div class="text-muted small">Visit: @Model.VisitSummary</div> }
+                }
+                else
+                {
+                    <select asp-for="PatientId" asp-items="Model.Patients" class="form-select"><option value="">-- Select patient --</option></select>
+                }
+            </div></div>
+
+            <div class="card mb-3"><div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Services &amp; items</h6>
+                    <button type="button" id="addItem" class="btn btn-sm btn-outline-clinic"><i class="bi bi-plus-lg"></i> Add line</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle item-table mb-0">
+                        <thead><tr><th style="width:150px">Category</th><th>Description</th><th>Qty</th><th>Unit price</th><th class="text-end">Total</th><th></th></tr></thead>
+                        <tbody id="itemRows"></tbody>
+                    </table>
+                </div>
+                <script type="application/json" id="initialItems">@Html.Raw(JsonSerializer.Serialize(Model.Items, json))</script>
+            </div></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="card h-100"><div class="card-body">
+                        <h6 class="mb-3"><i class="bi bi-percent me-1"></i> Discount</h6>
+                        <div class="mb-2">
+                            <select asp-for="DiscountType" class="form-select">
+                                <option value="None">No discount</option>
+                                <option value="Percent">Percentage (%)</option>
+                                <option value="Fixed">Fixed amount (BDT)</option>
+                            </select>
+                        </div>
+                        <div class="mb-2"><input asp-for="DiscountValue" type="number" step="0.01" min="0" class="form-control" placeholder="Value" /></div>
+                        <input asp-for="DiscountReason" class="form-control" placeholder="Reason (e.g. senior citizen, staff, waiver)" />
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100"><div class="card-body">
+                        <h6 class="mb-3"><i class="bi bi-shield-check me-1"></i> Insurance</h6>
+                        <div class="mb-2">
+                            <input asp-for="InsuranceProvider" class="form-control" list="providerList" placeholder="Insurance provider" />
+                            <datalist id="providerList">@foreach (var p in Model.Providers) { <option value="@p"></option> }</datalist>
+                        </div>
+                        <div class="mb-2"><input asp-for="InsurancePolicyNumber" class="form-control" placeholder="Policy number" /></div>
+                        <div class="row g-2">
+                            <div class="col-6"><input asp-for="InsuranceCoveragePercent" type="number" step="0.01" min="0" max="100" class="form-control" placeholder="Coverage %" /></div>
+                            <div class="col-6"><input asp-for="InsuranceCoverageLimit" type="number" step="0.01" min="0" class="form-control" placeholder="Limit (optional)" /></div>
+                        </div>
+                        <div class="form-text">Coverage is a % of the amount after discount. Leave it at 0 if the patient has no insurance.</div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="card"><div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="date" class="form-control" /></div>
+                    <div class="col-md-8"><label asp-for="Notes" class="form-label"></label><input asp-for="Notes" class="form-control" placeholder="Optional note shown on the invoice" /></div>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card preview-card">
+                <div class="card-header fw-semibold">Invoice summary</div>
+                <div class="card-body">
+                    <table class="totals-table w-100">
+                        <tr><td>Subtotal</td><td class="text-end" id="tSubtotal">-</td></tr>
+                        <tr><td>Discount</td><td class="text-end text-success" id="tDiscount">-</td></tr>
+                        <tr><td>After discount</td><td class="text-end" id="tAfter">-</td></tr>
+                        <tr><td>Insurance covers</td><td class="text-end text-success" id="tInsurance">-</td></tr>
+                        <tr class="grand"><td>Patient pays</td><td class="text-end" id="tPayable">-</td></tr>
+                    </table>
+                    <p class="small text-muted mt-3 mb-3">This is a preview. The server recalculates everything when you save.</p>
+                    <button type="submit" class="btn btn-clinic w-100">@(isEdit ? "Save changes" : "Create invoice")</button>
+                    <a asp-action="@(isEdit ? "Details" : "Index")" asp-route-id="@Model.Id" class="btn btn-outline-clinic w-100 mt-2">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
