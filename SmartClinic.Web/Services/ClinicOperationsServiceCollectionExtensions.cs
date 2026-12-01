@@ -10,10 +10,12 @@ public static class ClinicOperationsServiceCollectionExtensions
         services.AddScoped<IBedRepository, BedRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<IQueueRepository, QueueRepository>();
+        services.AddScoped<IInvoiceRepository, InvoiceRepository>();      // Sprint 2 #11
 
         services.AddScoped<IBedService, BedService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IQueueService, QueueService>();
+        services.AddScoped<IBillingService, BillingService>();            // Sprint 2 #11
 
         services.AddScoped<IDashboardService, DashboardService>();   // Sprint 2 #17 dashboard widgets
 
