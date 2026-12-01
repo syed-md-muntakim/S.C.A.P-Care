@@ -25,9 +25,12 @@
             </div>
         </div>
     </div>
-    <div class="row g-3">
+    <div class="row g-3 mb-3">
         <div class="col-lg-7">@await Component.InvokeAsync("UpcomingAppointments", new { take = 5 })</div>
         <div class="col-lg-5">@await Component.InvokeAsync("ProfileCompleteness")</div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("UnpaidInvoices")</div>
     </div>
 </div>
 @section Scripts { <partial name="_LiveScripts" /> }
