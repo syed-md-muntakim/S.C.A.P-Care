@@ -1,0 +1,20 @@
+/* Sprint 2 #11: billing */
+.invoice-sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #e5e7eb; border-top: 5px solid var(--brand); border-radius: .5rem; padding: 2rem; }
+[data-theme="dark"] .invoice-sheet { background: #1d1729; border-color: #3a2d52; }
+.invoice-title { font-size: 1.8rem; font-weight: 800; letter-spacing: .08em; color: var(--brand); }
+[data-theme="dark"] .invoice-title { color: #d8b4fe; }
+.totals-table td { padding: .3rem 0; }
+.totals-table tr.grand td { border-top: 2px solid var(--brand); padding-top: .6rem; font-size: 1.15rem; font-weight: 700; }
+.stamp { display: inline-block; border: 3px solid; border-radius: .4rem; padding: .1rem .8rem; font-weight: 800; letter-spacing: .1em; transform: rotate(-6deg); }
+.stamp.paid { color: #16a34a; } .stamp.unpaid { color: #dc2626; } .stamp.cancelled { color: #6b7280; }
+.preview-card { position: sticky; top: 1rem; }
+.item-table th { font-size: .8rem; text-transform: uppercase; color: #6b7280; }
+.item-table input, .item-table select { min-width: 0; }
+
+@media print {
+    .site-header, .site-footer, .app-sidebar, .sidebar-backdrop, .no-print, .alert { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .app-shell, .app-main { display: block !important; }
+    .invoice-sheet { border: 0; box-shadow: none; padding: 0; max-width: none; }
+    .container, .container-fluid { max-width: none !important; padding: 0 !important; }
+}
