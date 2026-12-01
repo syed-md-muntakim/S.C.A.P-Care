@@ -2,6 +2,14 @@
 @{
     ViewData["Title"] = Model.Role == Roles.Patient ? "My Appointments" : "Appointments";
     var scope = Model.Query.Scope ?? "upcoming";
+    var todayIso = ClinicTime.Today.Iso();
+    var yesterdayIso = ClinicTime.Today.AddDays(-1).Iso();
+    var export = new ExportLinks("appointments", new Dictionary<string, string?>
+    {
+        ["Status"] = Model.Query.Status?.ToString(), ["DoctorId"] = Model.Query.DoctorId,
+        ["From"] = (scope is "upcoming" or "today") ? todayIso : null,
+        ["To"] = scope == "today" ? todayIso : scope == "past" ? yesterdayIso : null
+    }, "Export");
     string Tab(string key) => scope == key ? "btn btn-clinic btn-sm" : "btn btn-outline-clinic btn-sm";
 }
 @functions {
@@ -19,10 +27,13 @@
             <h3 class="mb-1">@ViewData["Title"]</h3>
             <p class="text-muted mb-0">@(Model.Role == Roles.Admin ? "All clinic appointments." : Model.Role == Roles.Doctor ? "Your patients' appointments." : "Your booked visits.")</p>
         </div>
-        @if (Model.Role != Roles.Doctor)
-        {
-            <a asp-action="Book" class="btn btn-clinic"><i class="bi bi-calendar-plus me-1"></i> Book appointment</a>
-        }
+        <div class="d-flex gap-2">
+            <partial name="_ExportButtons" model="export" />
+            @if (Model.Role != Roles.Doctor)
+            {
+                <a asp-action="Book" class="btn btn-clinic"><i class="bi bi-calendar-plus me-1"></i> Book appointment</a>
+            }
+        </div>
     </div>
 
     <div class="card card-body mb-3">
