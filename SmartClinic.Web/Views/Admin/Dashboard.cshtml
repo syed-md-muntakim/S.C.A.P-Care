@@ -24,9 +24,12 @@
         <div class="col-lg-7">@await Component.InvokeAsync("PendingDoctors", new { doctors = Model.PendingDoctors })</div>
         <div class="col-lg-5">@await Component.InvokeAsync("BedOccupancy")</div>
     </div>
-    <div class="row g-3">
+    <div class="row g-3 mb-3">
         <div class="col-lg-7">@await Component.InvokeAsync("AppointmentsTrend", new { days = 7 })</div>
         <div class="col-lg-5">@await Component.InvokeAsync("LowStock")</div>
+    </div>
+    <div class="row g-3">
+        <div class="col-12">@await Component.InvokeAsync("BillingOverview")</div>
     </div>
 </div>
 @section Scripts {
