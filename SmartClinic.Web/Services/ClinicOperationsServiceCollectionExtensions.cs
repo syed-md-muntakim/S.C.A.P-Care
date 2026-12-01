@@ -1,3 +1,4 @@
+using SmartClinic.Web.Reporting;
 using SmartClinic.Web.Repositories;
 
 namespace SmartClinic.Web.Services;
@@ -18,6 +19,8 @@ public static class ClinicOperationsServiceCollectionExtensions
         services.AddScoped<IBillingService, BillingService>();            // Sprint 2 #11
 
         services.AddScoped<IDashboardService, DashboardService>();   // Sprint 2 #17 dashboard widgets
+
+        services.AddReporting();                                          // Sprint 2 #6 report export (PDF / Excel)
 
         services.AddSignalR();
         return services;
