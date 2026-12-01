@@ -20,6 +20,7 @@
             <a class="side-link @On("Appointments")" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar-check"></i><span>Appointments</span></a>
             <a class="side-link @On("Queue", "Index")" asp-controller="Queue" asp-action="Index"><i class="bi bi-ticket-perforated"></i><span>Queue &amp; Tokens</span></a>
             <a class="side-link @On("Queue", "Board")" asp-controller="Queue" asp-action="Board"><i class="bi bi-display"></i><span>Live Board</span></a>
+            <a class="side-link @On("Billing")" asp-controller="Billing" asp-action="Index"><i class="bi bi-receipt"></i><span>Billing &amp; Invoices</span></a>
             <a class="side-link @On("Beds")" asp-controller="Beds" asp-action="Index"><i class="bi bi-hospital"></i><span>Beds &amp; Cabins</span></a>
             <a class="side-link @On("MedicineInventory")" asp-controller="MedicineInventory" asp-action="Index"><i class="bi bi-capsule"></i><span>Medicine Inventory</span></a>
 
@@ -53,6 +54,7 @@
             <a class="side-link @On("Appointments", "Book")" asp-controller="Appointments" asp-action="Book"><i class="bi bi-calendar-plus"></i><span>Book Appointment</span></a>
             <a class="side-link @On("Appointments", "Index")" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar-check"></i><span>My Appointments</span></a>
             <a class="side-link @On("Queue", "MyToken")" asp-controller="Queue" asp-action="MyToken"><i class="bi bi-ticket-perforated"></i><span>My Token</span></a>
+            <a class="side-link @On("Billing")" asp-controller="Billing" asp-action="MyInvoices"><i class="bi bi-receipt"></i><span>My Invoices</span></a>
             <a class="side-link @On("Queue", "Board")" asp-controller="Queue" asp-action="Board"><i class="bi bi-display"></i><span>Live Board</span></a>
 
             <div class="side-heading">Account</div>
