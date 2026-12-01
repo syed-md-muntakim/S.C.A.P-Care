@@ -42,6 +42,8 @@ dotnet ef migrations add FoundationSprint1
 
 dotnet ef migrations add Sprint2Operations
 
+dotnet ef migrations add Sprint2Billing
+
 dotnet ef database update
 
 dotnet run
