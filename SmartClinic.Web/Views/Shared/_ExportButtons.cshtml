@@ -1,0 +1,17 @@
+@model ExportLinks
+@{
+    string Link(string format)
+    {
+        var values = new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["key"] = Model.Key, ["format"] = format };
+        if (Model.Params is not null)
+            foreach (var kv in Model.Params) if (!string.IsNullOrEmpty(kv.Value)) values[kv.Key] = kv.Value;
+        return Url.Action("Download", "Reports", values) ?? "#";
+    }
+}
+<div class="dropdown d-inline-block no-print">
+    <button class="btn btn-outline-clinic dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-download"></i> @Model.Label</button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="@Link("pdf")"><i class="bi bi-file-earmark-pdf text-danger me-1"></i> PDF</a></li>
+        <li><a class="dropdown-item" href="@Link("excel")"><i class="bi bi-file-earmark-excel text-success me-1"></i> Excel (.xlsx)</a></li>
+    </ul>
+</div>
