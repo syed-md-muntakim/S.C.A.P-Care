@@ -11,8 +11,11 @@
         <p class="text-muted small mb-1">Member since @Model.MemberSince.ToString("MMM yyyy")</p>
         <hr />
         <div class="d-flex justify-content-center gap-2">
-            <button class="btn btn-clinic" disabled title="Available in Sprint 2"><i class="bi bi-calendar-plus"></i> Book appointment</button>
+            @if (User.IsInRole(Roles.Patient) || User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-clinic" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@Model.Id"><i class="bi bi-calendar-plus"></i> Book appointment</a>
+            }
         </div>
-        <p class="small text-muted mt-2 mb-0">Schedule, availability and ratings will appear here once those modules are merged.</p>
+        <p class="small text-muted mt-2 mb-0">Pick a free time slot on the booking page. Ratings will appear here once feedback is added.</p>
     </div>
 </div>

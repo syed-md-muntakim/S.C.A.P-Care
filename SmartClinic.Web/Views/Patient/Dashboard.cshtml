@@ -1,26 +1,36 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<SmartClinic.Web.Models.ApplicationUser> Users
 @{
     ViewData["Title"] = "Patient Dashboard";
-    var modules = new List<(string Title, string Icon, string Sprint)>
-    {
-        ("My Account", "bi-person-gear", "Sprint 1"), ("Find a Doctor", "bi-search-heart", "Sprint 1"),
-        ("Book Appointment", "bi-calendar-plus", "Sprint 2"), ("My Token / Queue", "bi-ticket-perforated", "Sprint 2"),
-        ("Telemedicine", "bi-camera-video", "Sprint 3"), ("Medical History", "bi-journal-medical", "Sprint 3"),
-        ("Pay Invoice", "bi-credit-card", "Sprint 3"), ("Prescriptions & Feedback", "bi-chat-heart", "Sprint 4")
-    };
+    var me = await Users.GetUserAsync(User);
+    var hour = ClinicTime.TimeNow.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
-<div class="container py-4">
-    <h3 class="mb-1">Patient Dashboard</h3>
-    <p class="text-muted">Welcome, @User.Identity!.Name</p>
-
-    <a class="btn btn-clinic mb-3" asp-controller="Doctors" asp-action="Index"><i class="bi bi-search-heart"></i> Find a Doctor</a>
-
-    <div class="row g-3 mb-4">
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Upcoming appointments</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Unpaid invoices</div></div></div>
-        <div class="col-md-4"><div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Prescriptions</div></div></div>
+<div class="container-fluid px-lg-4 py-4">
+    <div class="dash-head">
+        <div>
+            <h3 class="mb-1">@greeting, @(me?.FullName ?? "there")</h3>
+            <p class="text-muted mb-0">Your appointments and queue status, @ClinicTime.Today.Pretty().</p>
+        </div>
+        <div class="dash-actions">
+            <a asp-controller="Appointments" asp-action="Book" class="btn btn-clinic"><i class="bi bi-calendar-plus"></i> Book appointment</a>
+            <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-clinic"><i class="bi bi-search-heart"></i> Find a doctor</a>
+        </div>
     </div>
-    <partial name="_FoundationPatientLinks" />
 
-    <h5 class="mb-3">Modules</h5>
-    <partial name="_ModuleGrid" model="modules" />
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("NextAppointment")</div>
+        <div class="col-lg-5">
+            <div id="liveRegion" data-refresh-url="@Url.Action("TokenSnapshot", "Patient")">
+                @await Component.InvokeAsync("MyTokenToday")
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("UpcomingAppointments", new { take = 5 })</div>
+        <div class="col-lg-5">@await Component.InvokeAsync("ProfileCompleteness")</div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">@await Component.InvokeAsync("UnpaidInvoices")</div>
+    </div>
 </div>
+@section Scripts { <partial name="_LiveScripts" /> }
