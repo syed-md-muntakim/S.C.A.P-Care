@@ -1,0 +1,56 @@
+/* Sprint 2 #17: role-based dashboards (sidebar shell, KPI cards, widgets) */
+
+/* ---------- shell ---------- */
+.app-shell { flex: 1; display: flex; align-items: stretch; min-width: 0; }
+.app-main { flex: 1; min-width: 0; }
+
+.app-sidebar { width: 240px; flex: 0 0 240px; background: #fff; border-right: 1px solid #e5e7eb; padding: 1rem .75rem; position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto; }
+[data-theme="dark"] .app-sidebar { background: #1a1424; border-color: #3a2d52; }
+.side-role { display: flex; align-items: center; gap: .5rem; padding: .25rem .75rem .75rem; font-weight: 600; color: var(--brand); border-bottom: 1px solid #e5e7eb; margin-bottom: .5rem; }
+[data-theme="dark"] .side-role { color: #d8b4fe; border-color: #3a2d52; }
+.side-heading { text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; color: #6b7280; padding: .9rem .75rem .25rem; }
+.side-link { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; margin: 1px 0; border-radius: .4rem; color: inherit; text-decoration: none; border-left: 3px solid transparent; }
+.side-link i { width: 1.2rem; text-align: center; color: var(--brand-hover); }
+[data-theme="dark"] .side-link i { color: #d8b4fe; }
+.side-link:hover { background: var(--brand-soft); color: var(--brand); }
+[data-theme="dark"] .side-link:hover { background: #2a1f3d; color: #fff; }
+.side-link.active { background: var(--brand-soft); border-left-color: var(--brand); font-weight: 600; color: var(--brand); }
+[data-theme="dark"] .side-link.active { background: #2a1f3d; border-left-color: #a78bfa; color: #fff; }
+
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 991.98px) {
+    .app-sidebar { position: fixed; z-index: 1040; top: 0; left: 0; height: 100vh; max-height: none; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 4px 0 16px rgba(0, 0, 0, .2); }
+    .app-sidebar.open { transform: none; }
+    .sidebar-backdrop.show { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .4); z-index: 1030; }
+}
+
+/* ---------- dashboard widgets ---------- */
+.dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.dash-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.kpi-card { position: relative; display: block; height: 100%; padding: 1rem 1.1rem; border: 1px solid #e5e7eb; border-left: 5px solid var(--brand); border-radius: .5rem; background: #fff; color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+a.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59, 7, 100, .15); color: inherit; }
+[data-theme="dark"] .kpi-card { background: #1d1729; border-color: #3a2d52; }
+.kpi-card > i { position: absolute; top: .8rem; right: .9rem; font-size: 1.3rem; color: var(--brand-hover); opacity: .55; }
+.kpi-card.kpi-alert { border-left-color: #dc2626; }
+.kpi-card.kpi-alert .stat-value { color: #dc2626; }
+
+.chart-box { position: relative; width: 100%; }
+
+/* today's timeline (doctor) */
+.timeline { max-height: 420px; overflow-y: auto; }
+.tl-row { display: flex; align-items: center; gap: .75rem; padding: .25rem 0; }
+.tl-time { width: 3.2rem; font-variant-numeric: tabular-nums; color: #6b7280; font-size: .9rem; }
+.tl-pill { flex: 1; border-radius: .4rem; padding: .35rem .75rem; font-size: .9rem; border: 1px solid #d1d5db; }
+.tl-pill.free { border-color: #16a34a; color: #166534; background: rgba(22, 163, 74, .08); }
+.tl-pill.booked { border-color: var(--brand-hover); background: var(--brand-soft); color: var(--brand); }
+.tl-pill.waiting { border-color: #f59e0b; background: rgba(245, 158, 11, .12); color: #92400e; }
+.tl-pill.serving { border-color: #dc2626; background: rgba(220, 38, 38, .1); color: #991b1b; }
+.tl-pill.done { background: #f3f4f6; color: #6b7280; }
+.tl-pill.past { border-style: dashed; color: #9ca3af; }
+[data-theme="dark"] .tl-pill.free { color: #86efac; }
+[data-theme="dark"] .tl-pill.booked { color: #e9d5ff; background: #2a1f3d; }
+[data-theme="dark"] .tl-pill.waiting { color: #fcd34d; }
+[data-theme="dark"] .tl-pill.serving { color: #fca5a5; }
+[data-theme="dark"] .tl-pill.done { background: #26202f; color: #9ca3af; }

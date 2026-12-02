@@ -1,0 +1,9 @@
+@model InvoiceFormViewModel
+@{ ViewData["Title"] = "Edit Invoice"; }
+@section Styles { <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
+<div class="container-fluid px-lg-4 py-4">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back to invoice</a>
+    <h3 class="mt-2 mb-3">Edit invoice @Model.Number</h3>
+    <partial name="_InvoiceForm" model="Model" />
+</div>
+@section Scripts { <script src="~/js/billing-form.js" asp-append-version="true"></script> }

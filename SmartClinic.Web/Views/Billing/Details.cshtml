@@ -1,0 +1,138 @@
+@model InvoiceDetailsViewModel
+@{
+    ViewData["Title"] = "Invoice " + Model.Number;
+    var stamp = Model.Status == InvoiceStatus.Paid ? "paid" : Model.Status == InvoiceStatus.Cancelled ? "cancelled" : "unpaid";
+    var export = new ExportLinks("invoice", new Dictionary<string, string?> { ["Id"] = Model.Id.ToString() }, "Export");
+    string Cat(InvoiceItemCategory c) => c switch { InvoiceItemCategory.LabTest => "Lab test", InvoiceItemCategory.BedCharge => "Bed / cabin", _ => c.ToString() };
+}
+@section Styles { <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
+<div class="container-fluid px-lg-4 py-4">
+    <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" style="max-width:820px;margin:0 auto">
+        <a asp-action="@(Model.CanManage ? "Index" : "MyInvoices")" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back to invoices</a>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-clinic" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            <partial name="_ExportButtons" model="export" />
+            @if (Model.CanManage && Model.Status == InvoiceStatus.Unpaid)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+            }
+        </div>
+    </div>
+
+    <div class="invoice-sheet">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+            <div>
+                <div class="invoice-title">INVOICE</div>
+                <div class="fw-semibold">@Model.Number</div>
+                <div class="text-muted small">Issued @Model.IssueDate.Pretty() &middot; Due @Model.DueDate.Pretty()</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-bold fs-5"><i class="bi bi-heart-pulse-fill" style="color:var(--brand)"></i> Smart Clinic</div>
+                <div class="text-muted small">Appointment &amp; Patient Care System</div>
+                <div class="mt-2"><span class="stamp @stamp">@Model.Status.ToString().ToUpperInvariant()</span></div>
+                @if (Model.IsOverdue) { <div class="text-danger small mt-1">Overdue</div> }
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <div class="small text-uppercase text-muted">Billed to</div>
+                <div class="fw-semibold">@Model.PatientName</div>
+                @if (Model.PatientUserName is not null) { <div class="small text-muted">ID: @Model.PatientUserName</div> }
+                @if (!string.IsNullOrEmpty(Model.PatientPhone)) { <div class="small text-muted">@Model.PatientPhone</div> }
+            </div>
+            <div class="col-sm-6">
+                @if (Model.DoctorName is not null || Model.VisitSummary is not null)
+                {
+                    <div class="small text-uppercase text-muted">Visit</div>
+                    @if (Model.DoctorName is not null) { <div class="fw-semibold">@Model.DoctorName</div> }
+                    @if (Model.VisitSummary is not null) { <div class="small text-muted">@Model.VisitSummary</div> }
+                }
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Description</th><th>Category</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.Items)
+                {
+                    <tr><td>@l.Description</td><td class="small text-muted">@Cat(l.Category)</td><td class="text-end">@l.Quantity</td><td class="text-end">@l.UnitPrice.Money()</td><td class="text-end">@l.LineTotal.Money()</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-sm-7 col-md-6">
+                <table class="totals-table w-100">
+                    <tr><td>Subtotal</td><td class="text-end">@Model.Subtotal.Money()</td></tr>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <tr>
+                            <td>Discount@(Model.DiscountType == DiscountType.Percent ? $" ({Model.DiscountValue:0.##}%)" : "")
+                                @if (!string.IsNullOrEmpty(Model.DiscountReason)) { <div class="small text-muted">@Model.DiscountReason</div> }</td>
+                            <td class="text-end text-success">- @Model.DiscountAmount.Money()</td>
+                        </tr>
+                    }
+                    @if (Model.InsuranceAmount > 0)
+                    {
+                        <tr>
+                            <td>Insurance coverage
+                                <div class="small text-muted">@Model.InsuranceProvider &middot; policy @Model.InsurancePolicyNumber &middot; @($"{Model.InsuranceCoveragePercent:0.##}")%@(Model.InsuranceCoverageLimit is { } lim ? $" (limit {lim.Money()})" : "")</div></td>
+                            <td class="text-end text-success">- @Model.InsuranceAmount.Money()</td>
+                        </tr>
+                    }
+                    <tr class="grand"><td>Patient pays</td><td class="text-end">@Model.TotalPayable.Money()</td></tr>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Status == InvoiceStatus.Paid)
+        {
+            <div class="mt-4 small"><i class="bi bi-check-circle text-success"></i> Paid on @Model.PaidAt by @Model.PaymentMethod@(string.IsNullOrEmpty(Model.PaymentReference) ? "" : " (ref " + Model.PaymentReference + ")")</div>
+        }
+        @if (Model.InsuranceStatus != InsuranceClaimStatus.None)
+        {
+            <div class="mt-1 small"><i class="bi bi-shield-check"></i> Insurance claim: <strong>@Model.InsuranceStatus</strong></div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Notes)) { <div class="mt-3 small text-muted">Note: @Model.Notes</div> }
+        @if (!Model.CanManage && Model.Status == InvoiceStatus.Unpaid)
+        {
+            <div class="mt-3 small text-muted no-print">Please pay at the clinic reception. Online payment will be available in a later update.</div>
+        }
+    </div>
+
+    @if (Model.CanManage)
+    {
+        <div class="no-print mt-3" style="max-width:820px;margin:0 auto">
+            <div class="card"><div class="card-body d-flex flex-wrap gap-3 align-items-end">
+                @if (Model.Status == InvoiceStatus.Unpaid)
+                {
+                    <form asp-action="MarkPaid" method="post" class="d-flex flex-wrap gap-2 align-items-end">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <div>
+                            <label class="form-label small mb-1" for="payMethod">Payment method</label>
+                            <select id="payMethod" name="Method" class="form-select form-select-sm">
+                                <option>Cash</option><option>Card</option><option>Mobile banking</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div><label class="form-label small mb-1" for="payRef">Reference (optional)</label><input id="payRef" name="Reference" class="form-control form-control-sm" maxlength="100" /></div>
+                        <button class="btn btn-clinic btn-sm"><i class="bi bi-cash-coin"></i> Mark as paid (@Model.TotalPayable.Money())</button>
+                    </form>
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel invoice @Model.Number?');">
+                        <button class="btn btn-outline-danger btn-sm">Cancel invoice</button>
+                    </form>
+                }
+                @if (Model.InsuranceStatus == InsuranceClaimStatus.Pending)
+                {
+                    <form asp-action="SettleInsurance" asp-route-id="@Model.Id" method="post">
+                        <button class="btn btn-outline-clinic btn-sm"><i class="bi bi-shield-check"></i> Mark insurance claim as settled</button>
+                    </form>
+                }
+                @if (Model.Status == InvoiceStatus.Paid && Model.InsuranceStatus != InsuranceClaimStatus.Pending) { <span class="text-muted small">Nothing left to do on this invoice.</span> }
+                @if (Model.Status == InvoiceStatus.Cancelled) { <span class="text-muted small">This invoice was cancelled. The appointment can be invoiced again.</span> }
+            </div></div>
+        </div>
+    }
+</div>

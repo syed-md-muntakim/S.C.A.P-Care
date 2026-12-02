@@ -1,0 +1,21 @@
+@model DoctorKpiViewModel
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><a asp-controller="Appointments" asp-action="Index" asp-route-Scope="today" class="kpi-card"><i class="bi bi-calendar-check"></i><div class="stat-value">@Model.TodayTotal</div><div class="stat-label">Today's appointments</div></a></div>
+    <div class="col-6 col-lg-3"><a asp-controller="Queue" asp-action="Index" class="kpi-card"><i class="bi bi-people"></i><div class="stat-value">@Model.Waiting</div><div class="stat-label">Waiting in queue</div></a></div>
+    <div class="col-6 col-lg-3"><div class="kpi-card"><i class="bi bi-check2-circle"></i><div class="stat-value">@Model.CompletedToday</div><div class="stat-label">Completed today</div></div></div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <i class="bi bi-person-lines-fill"></i>
+            @if (Model.NextPatientName is not null)
+            {
+                <div class="fw-bold fs-5 text-truncate">@Model.NextPatientName</div>
+                <div class="stat-label">Next patient &middot; @Model.NextPatientTime</div>
+            }
+            else
+            {
+                <div class="fw-bold fs-5 text-muted">None</div>
+                <div class="stat-label">Next patient</div>
+            }
+        </div>
+    </div>
+</div>

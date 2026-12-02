@@ -1,0 +1,25 @@
+@model UnpaidInvoicesViewModel
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt me-1"></i> Unpaid invoices</span>
+        <a asp-controller="Billing" asp-action="MyInvoices" class="small link-clinic">All invoices</a>
+    </div>
+    @if (!Model.Items.Any())
+    {
+        <div class="card-body text-muted text-center py-4"><i class="bi bi-check2-circle fs-3 d-block mb-1"></i>You have no unpaid invoices.</div>
+    }
+    else
+    {
+        <div class="card-body pb-2"><span class="text-muted">Total due:</span> <strong class="text-danger fs-5">@Model.TotalDue.Money()</strong></div>
+        <ul class="list-group list-group-flush">
+            @foreach (var i in Model.Items)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div><a asp-controller="Billing" asp-action="Details" asp-route-id="@i.Id" class="link-clinic fw-semibold">@i.Number</a>
+                         <div class="small text-muted">Due @i.DueDate.Pretty() @if (i.IsOverdue) { <span class="badge bg-warning text-dark">Overdue</span> }</div></div>
+                    <strong>@i.TotalPayable.Money()</strong>
+                </li>
+            }
+        </ul>
+    }
+</div>

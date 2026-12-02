@@ -1,0 +1,43 @@
+@model DoctorQueueViewModel
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people me-1"></i> Live queue</span>
+        <span class="live-badge"><span class="live-dot"></span> Live &middot; @Model.UpdatedAt</span>
+    </div>
+    <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="text-center">
+                <div class="small text-uppercase text-muted">Now serving</div>
+                <div class="serving-number">@(Model.NowServing is { } cur ? "#" + cur.TokenNumber : "-")</div>
+            </div>
+            <div class="flex-fill">
+                @if (Model.NowServing is { } serving)
+                {
+                    <div class="fw-semibold">@serving.PatientName</div>
+                    <form asp-controller="Queue" asp-action="Complete" asp-route-id="@serving.TokenId" method="post" class="d-inline"><button class="btn btn-sm btn-clinic mt-1"><i class="bi bi-check2-circle"></i> Complete</button></form>
+                }
+                else if (Model.Waiting.Any())
+                {
+                    <form asp-controller="Queue" asp-action="CallNext" method="post"><button class="btn btn-clinic"><i class="bi bi-megaphone"></i> Call next patient</button></form>
+                }
+                else { <div class="text-muted">Nobody is waiting.</div> }
+            </div>
+        </div>
+
+        @if (Model.Waiting.Any())
+        {
+            <div class="small text-muted mb-1">Next in line (@Model.Waiting.Count waiting)</div>
+            <ul class="list-unstyled mb-2">
+                @foreach (var w in Model.Waiting.Take(3))
+                {
+                    <li class="d-flex align-items-center gap-2 mb-1"><span class="token-chip">#@w.TokenNumber</span><span>@w.PatientName</span><span class="small text-muted ms-auto">@w.AppointmentTime</span></li>
+                }
+            </ul>
+        }
+        @if (Model.AwaitingCheckIn.Any())
+        {
+            <div class="small text-muted">@Model.AwaitingCheckIn.Count booked patient(s) not checked in yet</div>
+        }
+        <a asp-controller="Queue" asp-action="Index" class="btn btn-sm btn-outline-clinic mt-2">Open full queue</a>
+    </div>
+</div>

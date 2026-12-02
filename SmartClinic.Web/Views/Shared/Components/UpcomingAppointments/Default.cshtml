@@ -1,0 +1,23 @@
+@model List<AppointmentListItem>
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-check me-1"></i> Upcoming appointments</span>
+        <a asp-controller="Appointments" asp-action="Index" class="small link-clinic">View all</a>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="card-body text-muted text-center py-4">Nothing booked. <a asp-controller="Appointments" asp-action="Book" class="link-clinic">Book a visit</a></div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div><strong>@a.DoctorName</strong><div class="small text-muted">@a.Specialty</div></div>
+                    <div class="text-end"><div>@a.Date.Pretty()</div><div class="small text-muted">@a.Start.Hm()</div></div>
+                </li>
+            }
+        </ul>
+    }
+</div>

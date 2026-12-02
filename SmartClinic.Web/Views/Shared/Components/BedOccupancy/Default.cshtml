@@ -1,0 +1,27 @@
+@using System.Text.Json
+@model BedOccupancyViewModel
+<div class="card h-100">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-hospital me-1"></i> Bed &amp; cabin occupancy</span>
+        <a asp-controller="Beds" asp-action="Index" class="small link-clinic">Manage</a>
+    </div>
+    <div class="card-body">
+        @if (Model.Total == 0)
+        {
+            <div class="text-muted text-center py-4">No beds or cabins added yet.</div>
+        }
+        else
+        {
+            <div class="chart-box" style="height:220px">
+                <canvas data-chart="doughnut"
+                        data-labels="@JsonSerializer.Serialize(new[] { "Available", "Occupied", "Maintenance" })"
+                        data-values="@JsonSerializer.Serialize(new[] { Model.Available, Model.Occupied, Model.Maintenance })"
+                        data-colors="@JsonSerializer.Serialize(new[] { "#16a34a", "#3b0764", "#f59e0b" })"></canvas>
+            </div>
+            <div class="row text-center mt-3 small">
+                <div class="col-6"><strong>@Model.AvailableBeds / @Model.TotalBeds</strong><div class="text-muted">Beds free</div></div>
+                <div class="col-6"><strong>@Model.AvailableCabins / @Model.TotalCabins</strong><div class="text-muted">Cabins free</div></div>
+            </div>
+        }
+    </div>
+</div>
