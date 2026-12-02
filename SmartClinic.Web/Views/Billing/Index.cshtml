@@ -2,6 +2,11 @@
 @{
     ViewData["Title"] = "Billing & Invoices";
     var s = Model.Summary;
+    var export = new ExportLinks("invoices", new Dictionary<string, string?>
+    {
+        ["Status"] = Model.Filter.Status?.ToString(), ["Q"] = Model.Filter.Q,
+        ["From"] = Model.Filter.From?.ToString("yyyy-MM-dd"), ["To"] = Model.Filter.To?.ToString("yyyy-MM-dd")
+    }, "Export list");
 }
 @section Styles { <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
 <div class="container-fluid px-lg-4 py-4">
@@ -10,7 +15,10 @@
             <h3 class="mb-1">Billing &amp; Invoices</h3>
             <p class="text-muted mb-0">Create invoices with discounts and insurance, and record payments.</p>
         </div>
-        <a asp-action="Create" class="btn btn-clinic"><i class="bi bi-plus-lg me-1"></i> New invoice</a>
+        <div class="d-flex gap-2">
+            <partial name="_ExportButtons" model="export" />
+            <a asp-action="Create" class="btn btn-clinic"><i class="bi bi-plus-lg me-1"></i> New invoice</a>
+        </div>
     </div>
 
     <div class="row g-3 mb-4">
