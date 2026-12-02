@@ -1,8 +1,13 @@
 @model List<InvoiceListItem>
 @{ ViewData["Title"] = "My Invoices"; }
 <div class="container-fluid px-lg-4 py-4" style="max-width:1000px">
-    <h3 class="mb-1">My invoices</h3>
-    <p class="text-muted">Your bills, including any discount and insurance cover.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h3 class="mb-1">My invoices</h3>
+            <p class="text-muted">Your bills, including any discount and insurance cover.</p>
+        </div>
+        <partial name="_ExportButtons" model='new ExportLinks("invoices", null, "Download statement")' />
+    </div>
     <div class="card"><div class="table-responsive">
         <table class="table align-middle mb-0">
             <thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Insurance</th><th class="text-end">You pay</th><th>Status</th><th></th></tr></thead>
