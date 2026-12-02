@@ -51,6 +51,7 @@ public static class InvoiceCalculator
 public interface IBillingService
 {
     Task<BillingIndexViewModel> GetIndexAsync(InvoiceFilter filter);
+    Task<List<InvoiceListItem>> ListAsync(InvoiceFilter filter);   // used by report export
     Task<(InvoiceFormViewModel? Form, string? Error)> NewFormAsync(int? appointmentId, string? patientId);
     Task<InvoiceFormViewModel?> EditFormAsync(int id);
     Task FillListsAsync(InvoiceFormViewModel model);
@@ -102,6 +103,9 @@ public class BillingService : IBillingService
             }).ToList()
         };
     }
+
+    public async Task<List<InvoiceListItem>> ListAsync(InvoiceFilter filter) =>
+        (await _invoices.SearchAsync(filter)).Select(ToListItem).ToList();
 
     public async Task<List<InvoiceListItem>> MyInvoicesAsync(string patientId) =>
         (await _invoices.SearchAsync(new InvoiceFilter { PatientId = patientId })).Select(ToListItem).ToList();
