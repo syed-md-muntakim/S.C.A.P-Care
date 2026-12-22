@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SmartClinic.Web.Common;
@@ -28,10 +28,11 @@ public class AppointmentService : IAppointmentService
     private readonly IAppointmentRepository _appts;
     private readonly IScheduleService _schedule;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly ITelemedicineService _tele;
 
-    public AppointmentService(IAppointmentRepository appts, IScheduleService schedule, UserManager<ApplicationUser> users)
+    public AppointmentService(IAppointmentRepository appts, IScheduleService schedule, UserManager<ApplicationUser> users, ITelemedicineService tele)
     {
-        _appts = appts; _schedule = schedule; _users = users;
+        _appts = appts; _schedule = schedule; _users = users; _tele = tele;
     }
 
     // ------------------------------------------------------------------ dropdowns
@@ -100,7 +101,8 @@ public class AppointmentService : IAppointmentService
         {
             PatientId = r.PatientId, DoctorId = r.DoctorId, AppointmentDate = r.Date,
             StartTime = slot.Start, EndTime = slot.End, Status = AppointmentStatus.Booked,
-            Reason = string.IsNullOrWhiteSpace(r.Reason) ? null : r.Reason.Trim(), BookedById = r.BookedById
+            Reason = string.IsNullOrWhiteSpace(r.Reason) ? null : r.Reason.Trim(), BookedById = r.BookedById,
+            Mode = r.Mode, MeetingUrl = r.Mode == ConsultationMode.Video ? _tele.NewMeetingUrl() : null   // Sprint 3 #7
         });
 
         try { await _appts.SaveAsync(); }
@@ -139,7 +141,10 @@ public class AppointmentService : IAppointmentService
             PatientName = a.Patient?.FullName ?? "Patient",
             Date = a.AppointmentDate, Start = a.StartTime, End = a.EndTime, Status = a.Status, Reason = a.Reason,
             TokenNumber = a.Token?.TokenNumber, TokenStatus = a.Token?.Status,
-            CanGetToken = a.Status == AppointmentStatus.Booked && a.AppointmentDate == today && a.Token is null
+            CanGetToken = a.Status == AppointmentStatus.Booked && a.AppointmentDate == today && a.Token is null,
+            Mode = a.Mode,
+            CanJoin = a.Mode == ConsultationMode.Video && a.Status == AppointmentStatus.Booked
+                      && TelemedicineWindow.IsOpen(a.AppointmentDate, a.StartTime, a.EndTime)
         }).ToList();
 
         return new AppointmentIndexViewModel
