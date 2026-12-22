@@ -1,4 +1,4 @@
-@model BookAppointmentViewModel
+ @model BookAppointmentViewModel
 @{ ViewData["Title"] = "Book Appointment"; }
 <div class="container py-4" style="max-width:820px">
     <h3 class="mb-1">Book an appointment</h3>
@@ -30,6 +30,16 @@
                     <div id="slotBox" class="slot-box"><span class="text-muted">Choose a doctor and date to see time slots.</span></div>
                     <input type="hidden" id="StartTime" name="StartTime" value="@Model.StartTime?.ToString("HH:mm")" />
                     <span asp-validation-for="StartTime" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label class="form-label d-block">Consultation type</label>
+                    <div class="btn-group" role="group" aria-label="Consultation type">
+                        <input type="radio" class="btn-check" name="Mode" id="modeInPerson" value="InPerson" checked="@(Model.Mode == ConsultationMode.InPerson)" />
+                        <label class="btn btn-outline-clinic" for="modeInPerson"><i class="bi bi-hospital"></i> In person</label>
+                        <input type="radio" class="btn-check" name="Mode" id="modeVideo" value="Video" checked="@(Model.Mode == ConsultationMode.Video)" />
+                        <label class="btn btn-outline-clinic" for="modeVideo"><i class="bi bi-camera-video"></i> Video consultation</label>
+                    </div>
+                    <div class="form-text">A video consultation gets a private meeting link. No app or account is needed to join.</div>
                 </div>
                 <div class="col-12">
                     <label asp-for="Reason" class="form-label"></label>
