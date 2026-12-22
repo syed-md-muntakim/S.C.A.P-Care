@@ -1,9 +1,11 @@
-using System.ComponentModel.DataAnnotations;
+ using System.ComponentModel.DataAnnotations;
 
 namespace SmartClinic.Web.Models;
 
 // Numeric values are used in a database index filter (Cancelled = 2): do not renumber.
 public enum AppointmentStatus { Booked = 0, Completed = 1, Cancelled = 2, NoShow = 3 }
+
+public enum ConsultationMode { InPerson = 0, Video = 1 }
 
 public class Appointment : BaseEntity
 {
@@ -22,6 +24,10 @@ public class Appointment : BaseEntity
 
     /// <summary>User id of whoever made the booking (the patient, or the admin at the front desk).</summary>
     public string? BookedById { get; set; }
+
+    /// <summary>Sprint 3 telemedicine: a Video appointment gets a meeting link when it is booked.</summary>
+    public ConsultationMode Mode { get; set; } = ConsultationMode.InPerson;
+    [StringLength(300)] public string? MeetingUrl { get; set; }
 
     public QueueToken? Token { get; set; }
 }
