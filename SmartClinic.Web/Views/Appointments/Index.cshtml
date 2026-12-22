@@ -66,14 +66,17 @@
 
     <div class="card"><div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead><tr><th>Date</th><th>Time</th>@if (Model.Role != Roles.Doctor) { <th>Doctor</th> }@if (Model.Role != Roles.Patient) { <th>Patient</th> }<th>Reason</th><th>Status</th><th>Token</th></tr></thead>
+            <thead><tr><th>Date</th><th>Time</th>@if (Model.Role != Roles.Doctor) { <th>Doctor</th> }@if (Model.Role != Roles.Patient) { <th>Patient</th> }<th>Reason</th><th>Status</th><th>Token</th><th></th></tr></thead>
             <tbody>
-            @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No appointments found.</td></tr> }
+            @if (!Model.Items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">No appointments found.</td></tr> }
             @foreach (var a in Model.Items)
             {
                 <tr>
                     <td>@a.Date.Pretty()</td>
-                    <td>@a.Start.Hm() - @a.End.Hm()</td>
+                    <td>
+                        @a.Start.Hm() - @a.End.Hm()
+                        @if (a.Mode == ConsultationMode.Video) { <div><span class="badge bg-info text-dark"><i class="bi bi-camera-video"></i> Video</span></div> }
+                    </td>
                     @if (Model.Role != Roles.Doctor) { <td>@a.DoctorName<div class="small text-muted">@a.Specialty</div></td> }
                     @if (Model.Role != Roles.Patient) { <td>@a.PatientName</td> }
                     <td class="small">@(a.Reason ?? "-")</td>
@@ -88,6 +91,16 @@
                             </form>
                         }
                         else { <span class="text-muted">-</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @if (a.CanJoin) { <a asp-controller="Telemedicine" asp-action="Join" asp-route-id="@a.Id" class="btn btn-sm btn-clinic"><i class="bi bi-camera-video"></i> Join</a> }
+                        @if (Model.Role == Roles.Doctor && a.Status != AppointmentStatus.Cancelled && a.Date <= ClinicTime.Today)
+                        {
+                            <form asp-controller="Emr" asp-action="Open" method="post" class="d-inline">
+                                <input type="hidden" name="appointmentId" value="@a.Id" />
+                                <button class="btn btn-sm btn-outline-clinic"><i class="bi bi-journal-medical"></i> EMR</button>
+                            </form>
+                        }
                     </td>
                 </tr>
             }
