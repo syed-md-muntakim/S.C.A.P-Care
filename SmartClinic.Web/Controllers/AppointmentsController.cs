@@ -1,7 +1,8 @@
-using System.Security.Claims;
+ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SmartClinic.Web.Common;
+using SmartClinic.Web.Models;
 using SmartClinic.Web.Services;
 using SmartClinic.Web.ViewModels;
 
@@ -35,10 +36,11 @@ public class AppointmentsController : Controller
         if (ModelState.IsValid)
         {
             var result = await _appts.BookAsync(new BookingRequest(
-                model.PatientId!, model.DoctorId, model.Date!.Value, model.StartTime!.Value, model.Reason, UserId));
+                model.PatientId!, model.DoctorId, model.Date!.Value, model.StartTime!.Value, model.Reason, UserId, model.Mode));
             if (result.Success)
             {
-                TempData["Success"] = $"Appointment booked for {model.Date.Value.Pretty()} at {model.StartTime.Value.Hm()}.";
+                TempData["Success"] = $"Appointment booked for {model.Date.Value.Pretty()} at {model.StartTime.Value.Hm()}."
+                                      + (model.Mode == ConsultationMode.Video ? " Use the Join button on the Video Consultations page when it is time." : "");
                 return RedirectToAction(nameof(Index));
             }
             ModelState.AddModelError(string.Empty, result.Error!);
