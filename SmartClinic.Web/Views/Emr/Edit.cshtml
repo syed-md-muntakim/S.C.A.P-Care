@@ -1,0 +1,52 @@
+@model VisitFormViewModel
+@{ ViewData["Title"] = "Visit Record"; }
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:960px">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">Visit record</h3>
+            <div class="text-muted small">@Model.VisitDate.Pretty() &middot; @Model.DoctorName &middot; <span class="badge bg-warning text-dark">Draft</span></div>
+        </div>
+        <a asp-action="History" asp-route-patientId="@Model.Patient.PatientId" class="btn btn-outline-clinic btn-sm"><i class="bi bi-clock-history"></i> Past visits</a>
+    </div>
+
+    <partial name="_PatientBanner" model="Model.Patient" />
+
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Vitals</div>
+            <div class="card-body"><div class="row g-3">
+                <div class="col-6 col-md-3"><label asp-for="SystolicBp" class="form-label small"></label><input asp-for="SystolicBp" type="number" class="form-control" placeholder="120" /><span asp-validation-for="SystolicBp" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="DiastolicBp" class="form-label small"></label><input asp-for="DiastolicBp" type="number" class="form-control" placeholder="80" /><span asp-validation-for="DiastolicBp" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="HeartRate" class="form-label small"></label><input asp-for="HeartRate" type="number" class="form-control" placeholder="bpm" /><span asp-validation-for="HeartRate" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="TemperatureC" class="form-label small"></label><input asp-for="TemperatureC" type="number" step="0.1" class="form-control" /><span asp-validation-for="TemperatureC" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="WeightKg" class="form-label small"></label><input asp-for="WeightKg" type="number" step="0.1" class="form-control" /><span asp-validation-for="WeightKg" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="HeightCm" class="form-label small"></label><input asp-for="HeightCm" type="number" step="0.1" class="form-control" /><span asp-validation-for="HeightCm" class="text-danger small"></span></div>
+                <div class="col-6 col-md-3"><label asp-for="OxygenSaturation" class="form-label small"></label><input asp-for="OxygenSaturation" type="number" class="form-control" /><span asp-validation-for="OxygenSaturation" class="text-danger small"></span></div>
+            </div></div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Consultation</div>
+            <div class="card-body"><div class="row g-3">
+                <div class="col-12"><label asp-for="ChiefComplaint" class="form-label"></label><input asp-for="ChiefComplaint" class="form-control" /><span asp-validation-for="ChiefComplaint" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="HistoryOfIllness" class="form-label"></label><textarea asp-for="HistoryOfIllness" class="form-control" rows="3"></textarea><span asp-validation-for="HistoryOfIllness" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="Examination" class="form-label"></label><textarea asp-for="Examination" class="form-control" rows="3"></textarea><span asp-validation-for="Examination" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="Diagnosis" class="form-label"></label><input asp-for="Diagnosis" class="form-control" /><span asp-validation-for="Diagnosis" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="TreatmentPlan" class="form-label"></label><textarea asp-for="TreatmentPlan" class="form-control" rows="3"></textarea><span asp-validation-for="TreatmentPlan" class="text-danger small"></span></div>
+                <div class="col-md-8"><label asp-for="Advice" class="form-label"></label><textarea asp-for="Advice" class="form-control" rows="2"></textarea><span asp-validation-for="Advice" class="text-danger small"></span></div>
+                <div class="col-md-4"><label asp-for="FollowUpDate" class="form-label"></label><input asp-for="FollowUpDate" type="date" class="form-control" /><span asp-validation-for="FollowUpDate" class="text-danger small"></span></div>
+            </div></div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 sticky-bottom bg-body py-2">
+            <button type="submit" class="btn btn-outline-clinic"><i class="bi bi-save"></i> Save draft</button>
+            <button type="submit" name="finalize" value="true" class="btn btn-clinic" onclick="return confirm('Finalize this record? It cannot be edited afterwards and the patient will be able to see it.');"><i class="bi bi-check2-circle"></i> Finalize record</button>
+            <a asp-controller="Appointments" asp-action="Index" class="btn btn-link">Back to appointments</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
