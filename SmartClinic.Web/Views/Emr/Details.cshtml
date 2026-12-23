@@ -1,0 +1,74 @@
+@model VisitDetailsViewModel
+@{
+    ViewData["Title"] = "Visit " + Model.VisitDate.Pretty();
+    var export = new ExportLinks("visit", new Dictionary<string, string?> { ["Id"] = Model.Id.ToString() }, "Export");
+    string LabClass(LabOrderStatus s) => s switch { LabOrderStatus.Ordered => "bg-primary", LabOrderStatus.SampleCollected => "bg-info text-dark", LabOrderStatus.Completed => "bg-success", _ => "bg-secondary" };
+}
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:960px">
+    <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a asp-action="History" asp-route-patientId="@(Model.Role == Roles.Doctor ? Model.Patient.PatientId : null)" class="link-clinic small"><i class="bi bi-arrow-left"></i> Visit history</a>
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.CanEdit) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic"><i class="bi bi-pencil"></i> Continue editing</a> }
+            @if (Model.CanOrderLab) { <a asp-controller="Lab" asp-action="Index" asp-route-visitId="@Model.Id" class="btn btn-outline-clinic"><i class="bi bi-clipboard2-pulse"></i> Order lab tests</a> }
+            <button type="button" class="btn btn-outline-clinic" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            @if (Model.Status == VisitStatus.Finalized) { <partial name="_ExportButtons" model="export" /> }
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+        <div>
+            <h3 class="mb-0">Visit on @Model.VisitDate.Pretty()</h3>
+            <div class="text-muted small">@Model.DoctorName@(string.IsNullOrEmpty(Model.Specialty) ? "" : " - " + Model.Specialty)
+                @if (Model.Mode == ConsultationMode.Video) { <span class="badge bg-info text-dark ms-1"><i class="bi bi-camera-video"></i> Video</span> }</div>
+        </div>
+        <span class="badge @(Model.Status == VisitStatus.Finalized ? "bg-success" : "bg-warning text-dark")">@Model.Status</span>
+    </div>
+
+    <partial name="_PatientBanner" model="Model.Patient" />
+
+    @if (Model.SystolicBp is not null || Model.HeartRate is not null || Model.TemperatureC is not null || Model.WeightKg is not null || Model.HeightCm is not null || Model.OxygenSaturation is not null)
+    {
+        <div class="card mb-3"><div class="card-header fw-semibold">Vitals</div><div class="card-body">
+            <div class="vitals-grid">
+                @if (Model.SystolicBp is { } sys && Model.DiastolicBp is { } dia) { <div class="vital-tile"><div class="vital-value">@sys/@dia</div><div class="vital-label">Blood pressure</div></div> }
+                @if (Model.HeartRate is { } hr) { <div class="vital-tile"><div class="vital-value">@hr</div><div class="vital-label">Heart rate (bpm)</div></div> }
+                @if (Model.TemperatureC is { } t) { <div class="vital-tile"><div class="vital-value">@t.ToString("0.0")</div><div class="vital-label">Temp (C)</div></div> }
+                @if (Model.OxygenSaturation is { } o2) { <div class="vital-tile"><div class="vital-value">@o2%</div><div class="vital-label">SpO2</div></div> }
+                @if (Model.WeightKg is { } w) { <div class="vital-tile"><div class="vital-value">@w.ToString("0.#")</div><div class="vital-label">Weight (kg)</div></div> }
+                @if (Model.HeightCm is { } h) { <div class="vital-tile"><div class="vital-value">@h.ToString("0.#")</div><div class="vital-label">Height (cm)</div></div> }
+                @if (Model.Bmi is { } bmi) { <div class="vital-tile"><div class="vital-value">@bmi.ToString("0.0")</div><div class="vital-label">BMI</div></div> }
+            </div>
+        </div></div>
+    }
+
+    <div class="card mb-3"><div class="card-header fw-semibold">Consultation</div><div class="card-body">
+        @foreach (var (label, text) in new[]
+        {
+            ("Chief complaint", Model.ChiefComplaint), ("History of present illness", Model.HistoryOfIllness), ("Examination", Model.Examination),
+            ("Diagnosis", Model.Diagnosis), ("Treatment plan", Model.TreatmentPlan), ("Advice", Model.Advice)
+        })
+        {
+            if (string.IsNullOrWhiteSpace(text)) { continue; }
+            <div class="mb-3"><div class="small text-uppercase text-muted">@label</div><div class="note-block">@text</div></div>
+        }
+        @if (Model.FollowUpDate is { } fu) { <div class="mb-0"><div class="small text-uppercase text-muted">Follow-up</div><div>@fu.Pretty()</div></div> }
+    </div></div>
+
+    @if (Model.LabOrders.Any())
+    {
+        <div class="card mb-3"><div class="card-header fw-semibold">Lab orders</div>
+            <div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+            @foreach (var l in Model.LabOrders)
+            {
+                <tr>
+                    <td><a asp-controller="Lab" asp-action="Details" asp-route-id="@l.Id" class="link-clinic fw-semibold">@l.Number</a></td>
+                    <td class="small">@l.TestNames</td>
+                    <td><span class="badge @LabClass(l.Status)">@l.Status</span></td>
+                </tr>
+            }
+            </tbody></table></div>
+        </div>
+    }
+    @if (Model.FinalizedAt is { } fin) { <div class="small text-muted">Finalized on @ClinicTime.FromUtc(fin).ToString("dd MMM yyyy, HH:mm")</div> }
+</div>
