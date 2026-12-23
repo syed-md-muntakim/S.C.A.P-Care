@@ -1,0 +1,56 @@
+@model PatientHistoryViewModel
+@{
+    ViewData["Title"] = Model.IsDoctorView ? "Visit History - " + Model.Patient.Name : "My Medical History";
+    var export = new ExportLinks("visit-history", new Dictionary<string, string?> { ["Q"] = Model.IsDoctorView ? Model.Patient.PatientId : null }, "Export");
+}
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:960px">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            @if (Model.IsDoctorView) { <a asp-action="Index" class="link-clinic small"><i class="bi bi-arrow-left"></i> All patients</a> }
+            <h3 class="mb-0">@(Model.IsDoctorView ? "Visit history" : "My medical history")</h3>
+        </div>
+        <partial name="_ExportButtons" model="export" />
+    </div>
+
+    <partial name="_PatientBanner" model="Model.Patient" />
+
+    <div class="card card-body mb-3">
+        <form asp-action="History" method="get" class="row g-2 align-items-end">
+            @if (Model.IsDoctorView) { <input type="hidden" name="patientId" value="@Model.Patient.PatientId" /> }
+            <div class="col-md-4"><label class="form-label small mb-1">Search diagnosis or complaint</label><input name="Q" value="@Model.Filter.Q" class="form-control form-control-sm" /></div>
+            <div class="col-md-3"><label class="form-label small mb-1">From</label><input type="date" name="From" value="@Model.Filter.From?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-3"><label class="form-label small mb-1">To</label><input type="date" name="To" value="@Model.Filter.To?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-clinic btn-sm flex-fill">Filter</button>
+                <a asp-action="History" asp-route-patientId="@(Model.IsDoctorView ? Model.Patient.PatientId : null)" class="btn btn-outline-clinic btn-sm flex-fill">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Visits.Any())
+    {
+        <div class="card card-body text-center text-muted py-5">No visits recorded yet.</div>
+    }
+    <div class="visit-timeline">
+    @foreach (var v in Model.Visits)
+    {
+        <div class="visit-item">
+            <div class="card"><div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <div class="fw-semibold">@v.Date.Pretty() &middot; @v.DoctorName</div>
+                        @if (!string.IsNullOrEmpty(v.Specialty)) { <div class="small text-muted">@v.Specialty</div> }
+                    </div>
+                    <div>
+                        @if (v.Status == VisitStatus.Draft) { <span class="badge bg-warning text-dark">Draft</span> }
+                        <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-clinic">Open</a>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(v.ChiefComplaint)) { <div class="small mt-2"><strong>Complaint:</strong> @v.ChiefComplaint</div> }
+                @if (!string.IsNullOrEmpty(v.Diagnosis)) { <div class="small"><strong>Diagnosis:</strong> @v.Diagnosis</div> }
+            </div></div>
+        </div>
+    }
+    </div>
+</div>
