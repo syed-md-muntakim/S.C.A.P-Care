@@ -13,11 +13,12 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signIn;
     private readonly IAppEmailSender _email;
     private readonly IWebHostEnvironment _env;
+    private readonly ILogger<AccountController> _log;
 
     public AccountController(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-        IAppEmailSender email, IWebHostEnvironment env)
+        IAppEmailSender email, IWebHostEnvironment env, ILogger<AccountController> log)
     {
-        _users = users; _signIn = signIn; _email = email; _env = env;
+        _users = users; _signIn = signIn; _email = email; _env = env; _log = log;
     }
 
     // ---------- Login ----------
@@ -138,8 +139,12 @@ public class AccountController : Controller
         {
             var token = await _users.GeneratePasswordResetTokenAsync(user);
             var link = Url.Action(nameof(ResetPassword), "Account", new { email = user.Email, token }, Request.Scheme)!;
-            await _email.SendAsync(user.Email!, "Reset your Smart Clinic password",
-                $"<p>Hello {user.FullName},</p><p><a href=\"{link}\">Click here to reset your password</a>.</p>");
+            try
+            {
+                await _email.SendAsync(user.Email!, "Reset your Smart Clinic password",
+                    $"<p>Hello {user.FullName},</p><p><a href=\"{link}\">Click here to reset your password</a>.</p>");
+            }
+            catch (Exception ex) { _log.LogError(ex, "Password reset e-mail could not be sent"); } // same answer either way: never reveal if an account exists
             if (_env.IsDevelopment()) TempData["DevResetLink"] = link; // no SMTP yet: show link in dev only
         }
         return RedirectToAction(nameof(ForgotPasswordConfirmation));
