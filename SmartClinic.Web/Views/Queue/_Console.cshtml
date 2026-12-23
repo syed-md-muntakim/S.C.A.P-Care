@@ -18,7 +18,11 @@
                 <div class="small text-muted mb-3">Called at @cur.CalledAt &middot; appointment @cur.AppointmentTime</div>
                 @if (Model.CanControl)
                 {
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (cur.AppointmentId is { } apptId)
+                        {
+                            <form asp-controller="Emr" asp-action="Open" method="post"><input type="hidden" name="appointmentId" value="@apptId" /><button class="btn btn-outline-clinic"><i class="bi bi-journal-medical"></i> Open EMR</button></form>
+                        }
                         <form asp-controller="Queue" asp-action="Complete" asp-route-id="@cur.TokenId" method="post"><button class="btn btn-clinic"><i class="bi bi-check2-circle"></i> Complete</button></form>
                         <form asp-controller="Queue" asp-action="Skip" asp-route-id="@cur.TokenId" method="post"><button class="btn btn-outline-secondary">Skip</button></form>
                     </div>
