@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+ using Microsoft.EntityFrameworkCore;
 using SmartClinic.Web.Data;
 using SmartClinic.Web.Models;
 
@@ -11,6 +11,7 @@ public class AppointmentFilter
     public DateOnly? From { get; set; }
     public DateOnly? To { get; set; }
     public AppointmentStatus? Status { get; set; }
+    public ConsultationMode? Mode { get; set; }
     public bool ExcludeCancelled { get; set; }
     public bool Descending { get; set; }
     public int Take { get; set; } = 200;
@@ -62,6 +63,7 @@ public class AppointmentRepository : IAppointmentRepository
         if (f.From is { } fromDate) q = q.Where(a => a.AppointmentDate >= fromDate);
         if (f.To is { } toDate) q = q.Where(a => a.AppointmentDate <= toDate);
         if (f.Status is { } status) q = q.Where(a => a.Status == status);
+        if (f.Mode is { } mode) q = q.Where(a => a.Mode == mode);
         if (f.ExcludeCancelled) q = q.Where(a => a.Status != AppointmentStatus.Cancelled);
         return q;
     }

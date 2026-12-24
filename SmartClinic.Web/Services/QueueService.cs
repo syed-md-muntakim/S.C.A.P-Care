@@ -152,7 +152,7 @@ public class QueueService : IQueueService
 
         QueueEntry Map(QueueToken t) => new()
         {
-            TokenId = t.Id, TokenNumber = t.TokenNumber, PatientName = t.Patient?.FullName ?? "Patient",
+            TokenId = t.Id, TokenNumber = t.TokenNumber, AppointmentId = t.AppointmentId, PatientName = t.Patient?.FullName ?? "Patient",
             AppointmentTime = t.Appointment is null ? "" : t.Appointment.StartTime.Hm(),
             Status = t.Status, IssuedAt = TimeOnly.FromDateTime(t.IssuedAt).Hm(),
             CalledAt = t.CalledAt is { } c ? TimeOnly.FromDateTime(c).Hm() : null

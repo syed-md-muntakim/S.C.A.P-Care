@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SmartClinic.Web.Models;
 
@@ -7,7 +7,8 @@ namespace SmartClinic.Web.ViewModels;
 public sealed record BookingSlot(string Start, string End, bool Booked);
 public sealed record BookingDay(string Date, bool IsPast, bool OnLeave, string? LeaveReason, IReadOnlyList<BookingSlot> Slots);
 
-public sealed record BookingRequest(string PatientId, string DoctorId, DateOnly Date, TimeOnly Start, string? Reason, string BookedById);
+public sealed record BookingRequest(string PatientId, string DoctorId, DateOnly Date, TimeOnly Start, string? Reason, string BookedById,
+                                    ConsultationMode Mode = ConsultationMode.InPerson);
 
 public class BookAppointmentViewModel
 {
@@ -23,6 +24,8 @@ public class BookAppointmentViewModel
 
     [StringLength(300), Display(Name = "Reason for visit (optional)")]
     public string? Reason { get; set; }
+
+    [Display(Name = "Consultation type")] public ConsultationMode Mode { get; set; } = ConsultationMode.InPerson;
 
     public bool IsAdmin { get; set; }
     public string MinDate { get; set; } = string.Empty;
@@ -53,6 +56,8 @@ public class AppointmentListItem
     public int? TokenNumber { get; set; }
     public TokenStatus? TokenStatus { get; set; }
     public bool CanGetToken { get; set; }
+    public ConsultationMode Mode { get; set; }
+    public bool CanJoin { get; set; }
 }
 
 public class AppointmentIndexViewModel

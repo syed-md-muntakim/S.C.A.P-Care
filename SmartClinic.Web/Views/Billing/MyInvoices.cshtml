@@ -22,7 +22,13 @@
                     <td class="text-end">@(i.InsuranceAmount > 0 ? "- " + i.InsuranceAmount.Money() : "-")</td>
                     <td class="text-end fw-semibold">@i.TotalPayable.Money()</td>
                     <td><partial name="_StatusBadges" model="(i.Status, i.IsOverdue, i.InsuranceStatus)" /></td>
-                    <td class="text-end"><a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-clinic">View</a></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-clinic">View</a>
+                        @if (i.Status == InvoiceStatus.Unpaid && i.TotalPayable > 0)
+                        {
+                            <form asp-controller="Payments" asp-action="Checkout" method="post" class="d-inline"><input type="hidden" name="invoiceId" value="@i.Id" /><button class="btn btn-sm btn-clinic"><i class="bi bi-credit-card"></i> Pay now</button></form>
+                        }
+                    </td>
                 </tr>
             }
             </tbody>

@@ -99,7 +99,22 @@
         @if (!string.IsNullOrEmpty(Model.Notes)) { <div class="mt-3 small text-muted">Note: @Model.Notes</div> }
         @if (!Model.CanManage && Model.Status == InvoiceStatus.Unpaid)
         {
-            <div class="mt-3 small text-muted no-print">Please pay at the clinic reception. Online payment will be available in a later update.</div>
+            @if (User.IsInRole(Roles.Patient) && Model.TotalPayable > 0)
+            {
+                <form asp-controller="Payments" asp-action="Checkout" method="post" class="mt-3 no-print">
+                    <input type="hidden" name="invoiceId" value="@Model.Id" />
+                    <button class="btn btn-clinic"><i class="bi bi-credit-card"></i> Pay online (@Model.TotalPayable.Money())</button>
+                    <div class="form-text">You will be taken to Stripe's secure page. Or pay at the clinic reception.</div>
+                </form>
+            }
+            else
+            {
+                <div class="mt-3 small text-muted no-print">Please pay at the clinic reception.</div>
+            }
+        }
+        @if (Model.Status == InvoiceStatus.Paid && (Model.PaymentMethod ?? "").StartsWith("Online", StringComparison.Ordinal))
+        {
+            <div class="mt-2 no-print"><a asp-controller="Payments" asp-action="ForInvoice" asp-route-invoiceId="@Model.Id" class="btn btn-sm btn-outline-clinic"><i class="bi bi-receipt-cutoff"></i> View receipt</a></div>
         }
     </div>
 

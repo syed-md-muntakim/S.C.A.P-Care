@@ -16,6 +16,11 @@ public static class ReportingServiceCollectionExtensions
         services.AddScoped<IReportProvider, QueueReportProvider>();
         services.AddScoped<IReportProvider, MedicinesReportProvider>();
         services.AddScoped<IReportProvider, BedsReportProvider>();
+        // Sprint 3
+        services.AddScoped<IReportProvider, LabOrdersReportProvider>();
+        services.AddScoped<IReportProvider, VisitSummaryReportProvider>();
+        services.AddScoped<IReportProvider, VisitHistoryReportProvider>();
+        services.AddScoped<IReportProvider, ReceiptReportProvider>();
 
         services.AddScoped<IReportExportService, ReportExportService>();
         return services;
