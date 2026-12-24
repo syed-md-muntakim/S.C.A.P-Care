@@ -28,6 +28,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
 
+    // Sprint 3: reminders, lab, EMR, online payments
+    public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+    public DbSet<LabTest> LabTests => Set<LabTest>();
+    public DbSet<LabOrder> LabOrders => Set<LabOrder>();
+    public DbSet<LabOrderItem> LabOrderItems => Set<LabOrderItem>();
+    public DbSet<VisitRecord> VisitRecords => Set<VisitRecord>();
+    public DbSet<Payment> Payments => Set<Payment>();
+
     // Other sprint entities will be added by their respective feature branches.
 
     // Sprint 1: DbSet<DoctorShift>, DbSet<Bed>, DbSet<Medicine> ...
@@ -66,6 +74,13 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.ApplyConfiguration(new QueueTokenConfiguration());
         builder.ApplyConfiguration(new InvoiceConfiguration());
         builder.ApplyConfiguration(new InvoiceItemConfiguration());
+
+        builder.ApplyConfiguration(new NotificationLogConfiguration());
+        builder.ApplyConfiguration(new LabTestConfiguration());
+        builder.ApplyConfiguration(new LabOrderConfiguration());
+        builder.ApplyConfiguration(new LabOrderItemConfiguration());
+        builder.ApplyConfiguration(new VisitRecordConfiguration());
+        builder.ApplyConfiguration(new PaymentConfiguration());
     }
 
     public override int SaveChanges() { Stamp(); return base.SaveChanges(); }

@@ -9,8 +9,11 @@ using SmartClinic.Web.Services.Foundation;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// SQL Server. The connection string comes from user secrets / environment variables (see README setup), never from the repo.
+// Retry + longer timeout because the database (MonsterASP.NET) is a remote server, not LocalDB.
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql => { sql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(5), null); sql.CommandTimeout(60); }));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
 {
@@ -35,8 +38,6 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.SlidingExpiration = true;
 });
 
-builder.Services.AddScoped<IAppEmailSender, ConsoleEmailSender>(); // swap for MailKit sender in Sprint 3
-
 builder.Services.AddScoped<IDoctorSearchService, DoctorSearchService>(); // Sprint 1 #14
 
 // Sprint 1: Medicine inventory (repository + service layers).
@@ -49,6 +50,9 @@ builder.Services.AddFoundationFeatures();
 // Sprint 1 #20 Bed & Cabin, Sprint 2 #2 Appointment Booking, #4 Queue and Token (adds SignalR too).
 builder.Services.AddClinicOperations();
 
+// Sprint 3 #7 Telemedicine, #13 Reminders, #9 Lab tests, #12 Online payment, #5 EMR.
+builder.Services.AddClinicalCare(builder.Configuration);
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -57,8 +61,16 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
-        await db.Database.MigrateAsync();
+    {
+        try { await db.Database.MigrateAsync(); }
+        catch (Exception ex)
+        {
+            app.Logger.LogCritical(ex, "Could not connect to / migrate the database. Check ConnectionStrings:DefaultConnection (server, database, user, password), that remote access is enabled on the host, and that TrustServerCertificate=True is in the string.");
+            throw;
+        }
+    }
     await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    await LabCatalogSeeder.SeedAsync(scope.ServiceProvider); // lab test catalog (master data, every environment)
 
     if (app.Environment.IsDevelopment())
     {

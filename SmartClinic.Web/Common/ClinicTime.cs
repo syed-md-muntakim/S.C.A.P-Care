@@ -21,6 +21,9 @@ public static class ClinicTime
     }
 
     public static DateTime Now => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Zone);
+
+    /// <summary>Converts a stored UTC time (CreatedAt, UpdatedAt) to clinic time for display.</summary>
+    public static DateTime FromUtc(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
     public static DateOnly Today => DateOnly.FromDateTime(Now);
     public static TimeOnly TimeNow => TimeOnly.FromDateTime(Now);
 }
