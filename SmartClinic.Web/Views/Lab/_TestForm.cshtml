@@ -1,0 +1,52 @@
+@model LabTestFormViewModel
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    @if (Model.Id is not null) { <input type="hidden" asp-for="Id" /> }
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Code" class="form-label"></label>
+            <input asp-for="Code" class="form-control" placeholder="e.g. CBC" />
+            <span asp-validation-for="Code" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Category" class="form-label"></label>
+            <input asp-for="Category" class="form-control" list="catList" placeholder="e.g. Hematology" />
+            <datalist id="catList">@foreach (var c in Model.Categories) { <option value="@c"></option> }</datalist>
+            <span asp-validation-for="Category" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SampleType" class="form-label"></label>
+            <input asp-for="SampleType" class="form-control" list="sampleList" placeholder="Blood, Urine, Stool, None" />
+            <datalist id="sampleList">@foreach (var s in Model.SampleTypes) { <option value="@s"></option> }</datalist>
+            <span asp-validation-for="SampleType" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" type="number" step="0.01" min="0" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TurnaroundHours" class="form-label"></label>
+            <input asp-for="TurnaroundHours" type="number" min="1" max="720" class="form-control" />
+            <span asp-validation-for="TurnaroundHours" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <input asp-for="Description" class="form-control" placeholder="Optional short description" />
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+        <div class="col-12 d-flex gap-4">
+            <div class="form-check"><input asp-for="RequiresFasting" class="form-check-input" /><label asp-for="RequiresFasting" class="form-check-label"></label></div>
+            <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-clinic">@(Model.Id is null ? "Add test" : "Save changes")</button>
+        <a asp-action="Index" class="btn btn-outline-clinic">Cancel</a>
+    </div>
+</form>
