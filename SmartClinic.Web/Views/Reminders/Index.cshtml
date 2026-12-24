@@ -1,0 +1,86 @@
+@model ReminderIndexViewModel
+@{ ViewData["Title"] = "Reminders"; }
+@functions {
+    static string StatusClass(NotificationStatus s) => s switch
+    {
+        NotificationStatus.Sent => "bg-success",
+        NotificationStatus.Failed => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+    static string KindText(NotificationKind k) => k switch
+    {
+        NotificationKind.Confirmation => "Confirmation",
+        NotificationKind.Reminder => "Reminder",
+        _ => "Final reminder"
+    };
+}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">Reminders</h3>
+            <p class="text-muted mb-0">Automatic e-mail and SMS messages about appointments. A background worker checks every minute.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <form asp-action="TestEmail" method="post" class="d-flex gap-2">
+                <input type="email" name="to" class="form-control" style="min-width:230px" placeholder="your real e-mail address" required />
+                <button class="btn btn-outline-clinic text-nowrap"><i class="bi bi-envelope-check"></i> Send test e-mail</button>
+            </form>
+            <form asp-action="RunNow" method="post"><button class="btn btn-clinic"><i class="bi bi-send"></i> Run now</button></form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-value">@Model.Summary.Sent24h</div><div class="stat-label">Sent (24 h)</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-value">@Model.Summary.Failed24h</div><div class="stat-label">Failed (24 h)</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-value">@Model.Summary.Pending</div><div class="stat-label">Pending</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card h-100">
+            <div class="small"><i class="bi bi-envelope"></i> E-mail: <strong>@(Model.EmailLive ? "SMTP (live)" : "Log only")</strong></div>
+            <div class="small"><i class="bi bi-chat-dots"></i> SMS: <strong>@Model.SmsProvider</strong></div>
+        </div></div>
+    </div>
+
+    <div class="card card-body mb-3">
+        <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label class="form-label small mb-1" for="fstatus">Status</label>
+                <select id="fstatus" name="Status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    @foreach (var s in Enum.GetValues<NotificationStatus>()) { <option value="@s" selected="@(Model.Filter.Status == s)">@s</option> }
+                </select>
+            </div>
+            <div>
+                <label class="form-label small mb-1" for="fchannel">Channel</label>
+                <select id="fchannel" name="Channel" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    @foreach (var c in Enum.GetValues<NotificationChannel>()) { <option value="@c" selected="@(Model.Filter.Channel == c)">@c</option> }
+                </select>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-clinic btn-sm">Reset</a>
+        </form>
+    </div>
+
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>When</th><th>Patient</th><th>Appointment</th><th>Message</th><th>Channel</th><th>To</th><th>Status</th></tr></thead>
+            <tbody>
+            @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No messages yet. They appear here after patients book appointments.</td></tr> }
+            @foreach (var n in Model.Items)
+            {
+                <tr>
+                    <td class="small text-nowrap">@ClinicTime.FromUtc(n.CreatedAt).ToString("dd MMM HH:mm")</td>
+                    <td>@n.PatientName</td>
+                    <td class="small">@n.AppointmentText</td>
+                    <td>@KindText(n.Kind)</td>
+                    <td><i class="bi @(n.Channel == NotificationChannel.Email ? "bi-envelope" : "bi-chat-dots")"></i> @n.Channel</td>
+                    <td class="small">@n.Recipient</td>
+                    <td>
+                        <span class="badge @StatusClass(n.Status)">@n.Status</span>
+                        @if (n.Attempts > 1) { <span class="small text-muted">(@n.Attempts tries)</span> }
+                        @if (!string.IsNullOrEmpty(n.Error)) { <div class="small text-danger">@n.Error</div> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+</div>
