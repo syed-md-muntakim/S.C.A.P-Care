@@ -1,0 +1,72 @@
+@using SmartClinic.Web.Services
+@model TelemedicineIndexViewModel
+@{ ViewData["Title"] = "Video Consultations"; }
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> }
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">Video consultations</h3>
+            <p class="text-muted mb-0">The room opens @TelemedicineWindow.EarlyMinutes minutes before the appointment and stays open for @TelemedicineWindow.LateMinutes minutes after it ends.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" asp-route-scope="upcoming" class="btn btn-sm @(Model.Scope == "upcoming" ? "btn-clinic" : "btn-outline-clinic")">Upcoming</a>
+            <a asp-action="Index" asp-route-scope="past" class="btn btn-sm @(Model.Scope == "past" ? "btn-clinic" : "btn-outline-clinic")">Past</a>
+            @if (Model.Role != Roles.Doctor)
+            {
+                <a asp-controller="Appointments" asp-action="Book" class="btn btn-clinic btn-sm"><i class="bi bi-camera-video"></i> Book a video visit</a>
+            }
+        </div>
+    </div>
+
+    <div class="card card-body mb-3">
+        <div class="fw-semibold mb-2"><i class="bi bi-info-circle"></i> How a video consultation works</div>
+        <ol class="mb-0 small">
+            <li>The patient books an appointment and chooses <strong>Video consultation</strong>. A private video room is created automatically.</li>
+            <li>At appointment time (from @TelemedicineWindow.EarlyMinutes minutes before) both the patient and the doctor press <strong>Join video call</strong> on this page. The call opens inside Smart Clinic.</li>
+            <li>The browser asks to use the camera and microphone: click <strong>Allow</strong>. Use Chrome or Edge.</li>
+            <li>After the call the doctor can open the patient's EMR from the Appointments page.</li>
+        </ol>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="card card-body text-center text-muted py-5">No @Model.Scope video consultations.</div>
+    }
+
+    <div class="row g-3">
+    @foreach (var v in Model.Items)
+    {
+        <div class="col-lg-6">
+            <div class="card video-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="fw-semibold fs-5">@v.Date.Pretty() &middot; @v.Start.Hm() - @v.End.Hm()</div>
+                        <div class="text-muted small">
+                            @(Model.Role == Roles.Patient ? v.DoctorName : Model.Role == Roles.Doctor ? v.PatientName : v.DoctorName + " with " + v.PatientName)
+                            @if (Model.Role == Roles.Patient && !string.IsNullOrEmpty(v.Specialty)) { <span>&middot; @v.Specialty</span> }
+                        </div>
+                    </div>
+                    <span class="badge @(v.Status == AppointmentStatus.Completed ? "bg-success" : "bg-primary")"><i class="bi bi-camera-video"></i> @v.Status</span>
+                </div>
+                @if (!string.IsNullOrEmpty(v.Reason)) { <div class="small mt-2">@v.Reason</div> }
+                <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                    @if (v.CanJoin)
+                    {
+                        <a asp-action="Join" asp-route-id="@v.AppointmentId" class="btn btn-clinic"><i class="bi bi-camera-video"></i> Join video call</a>
+                    }
+                    else if (v.OpensText is not null)
+                    {
+                        <span class="text-muted small"><i class="bi bi-clock"></i> @v.OpensText</span>
+                    }
+                    @if (v.CanRegenerate)
+                    {
+                        <form asp-action="Regenerate" asp-route-id="@v.AppointmentId" method="post" class="ms-auto" onsubmit="return confirm('Create a new video link? The old link will stop working.');">
+                            <button class="btn btn-sm btn-outline-secondary">New link</button>
+                        </form>
+                    }
+                </div>
+            </div></div>
+        </div>
+    }
+    </div>
+</div>

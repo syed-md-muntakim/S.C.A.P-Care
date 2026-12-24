@@ -1,0 +1,22 @@
+@model PatientBanner
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+            <div class="fs-5 fw-semibold">@Model.Name</div>
+            <div class="small text-muted">
+                @if (!string.IsNullOrEmpty(Model.Code)) { <span>@Model.Code</span> }
+                @if (Model.Age is { } age) { <span> &middot; @age yrs</span> }
+                @if (!string.IsNullOrEmpty(Model.Gender)) { <span> &middot; @Model.Gender</span> }
+                @if (!string.IsNullOrEmpty(Model.BloodGroup)) { <span> &middot; Blood group @Model.BloodGroup</span> }
+            </div>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Allergies))
+    {
+        <div class="alert alert-danger alert-allergy py-2 mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> <strong>Allergies:</strong> @Model.Allergies</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ChronicConditions))
+    {
+        <div class="small mt-2"><strong>Chronic conditions:</strong> @Model.ChronicConditions</div>
+    }
+</div></div>

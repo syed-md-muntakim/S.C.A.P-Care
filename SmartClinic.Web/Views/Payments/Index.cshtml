@@ -1,0 +1,69 @@
+@model PaymentsIndexViewModel
+@{
+    ViewData["Title"] = Model.Role == Roles.Admin ? "Payments" : "My Payments";
+    var f = Model.Filter;
+}
+@functions {
+    static string StatusClass(PaymentStatus s) => s switch
+    {
+        PaymentStatus.Succeeded => "bg-success",
+        PaymentStatus.Pending => "bg-warning text-dark",
+        PaymentStatus.Failed => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+<div class="container py-4">
+    <div class="mb-3">
+        <h3 class="mb-1">@ViewData["Title"]</h3>
+        <p class="text-muted mb-0">@(Model.Role == Roles.Admin ? "Online payments made through Stripe." : "Your online payments and receipts.")</p>
+    </div>
+
+    @if (Model.Role == Roles.Admin)
+    {
+        <div class="row g-3 mb-3"><div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-value fs-4">@Model.TotalCollected.Money()</div><div class="stat-label">Collected online (this list)</div></div></div></div>
+    }
+
+    <div class="card card-body mb-3">
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            @if (Model.Role == Roles.Admin)
+            {
+                <div class="col-md-3"><label class="form-label small mb-1">Search</label><input name="Q" value="@f.Q" class="form-control form-control-sm" placeholder="Receipt, invoice or patient" /></div>
+            }
+            <div class="col-md-3">
+                <label class="form-label small mb-1">Status</label>
+                <select name="Status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var s in Enum.GetValues<PaymentStatus>()) { <option value="@s" selected="@(f.Status == s)">@s</option> }
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-1">From</label><input type="date" name="From" value="@f.From?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2"><label class="form-label small mb-1">To</label><input type="date" name="To" value="@f.To?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-clinic btn-sm flex-fill">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-clinic btn-sm flex-fill">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Date</th><th>Receipt</th><th>Invoice</th>@if (Model.Role == Roles.Admin) { <th>Patient</th> }<th>Method</th><th class="text-end">Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @if (!Model.Items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">No payments yet.</td></tr> }
+            @foreach (var p in Model.Items)
+            {
+                <tr>
+                    <td class="small">@ClinicTime.FromUtc(p.CreatedAt).ToString("dd MMM yyyy HH:mm")</td>
+                    <td>@(p.ReceiptNumber ?? "-")</td>
+                    <td><a asp-controller="Billing" asp-action="Details" asp-route-id="@p.InvoiceId" class="link-clinic">@p.InvoiceNumber</a></td>
+                    @if (Model.Role == Roles.Admin) { <td>@p.PatientName</td> }
+                    <td class="small">@(p.CardText ?? "Stripe")</td>
+                    <td class="text-end fw-semibold">@p.Amount.Money()</td>
+                    <td><span class="badge @StatusClass(p.Status)">@p.Status</span></td>
+                    <td class="text-end">@if (p.Status == PaymentStatus.Succeeded) { <a asp-action="Receipt" asp-route-id="@p.Id" class="btn btn-sm btn-outline-clinic">Receipt</a> }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+</div>

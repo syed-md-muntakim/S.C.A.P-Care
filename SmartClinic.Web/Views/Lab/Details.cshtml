@@ -1,0 +1,83 @@
+@model LabOrderDetailsViewModel
+@{
+    ViewData["Title"] = "Lab Order " + Model.Number;
+    var stamp = Model.Status switch { LabOrderStatus.Cancelled => "cancelled", LabOrderStatus.Ordered => "unpaid", _ => "paid" };
+}
+@section Styles { <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
+<div class="container-fluid px-lg-4 py-4">
+    <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" style="max-width:820px;margin:0 auto">
+        <a asp-action="Orders" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back to lab orders</a>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-clinic" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            @if (Model.VisitRecordId is { } vid)
+            {
+                <a asp-controller="Emr" asp-action="Details" asp-route-id="@vid" class="btn btn-outline-secondary"><i class="bi bi-journal-medical"></i> Visit record</a>
+            }
+        </div>
+    </div>
+
+    <div class="invoice-sheet">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+            <div>
+                <div class="invoice-title">LAB ORDER</div>
+                <div class="fw-semibold">@Model.Number</div>
+                <div class="text-muted small">Ordered @Model.OrderedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                @if (Model.SampleCollectedAt is { } sc) { <div class="text-muted small">Sample collected @sc.ToString("dd MMM yyyy, HH:mm")</div> }
+            </div>
+            <div class="text-end">
+                <div class="fw-bold fs-5"><i class="bi bi-heart-pulse-fill" style="color:var(--brand)"></i> Smart Clinic</div>
+                <div class="mt-2"><span class="stamp @stamp">@(Model.Status == LabOrderStatus.SampleCollected ? "COLLECTED" : Model.Status.ToString().ToUpperInvariant())</span></div>
+                @if (Model.Priority == LabPriority.Urgent) { <div class="text-danger small fw-semibold mt-1">URGENT</div> }
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <div class="small text-uppercase text-muted">Patient</div>
+                <div class="fw-semibold">@Model.PatientName</div>
+                @if (Model.PatientUserName is not null) { <div class="small text-muted">ID: @Model.PatientUserName</div> }
+            </div>
+            <div class="col-sm-6">
+                <div class="small text-uppercase text-muted">Ordered by</div>
+                <div class="fw-semibold">@(Model.DoctorName ?? "Front desk")</div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Code</th><th>Test</th><th>Sample</th><th class="text-end">Price</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.Items)
+                {
+                    <tr><td><code>@l.Code</code></td><td>@l.Name</td><td>@l.SampleType</td><td class="text-end">@l.Price.Money()</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="row justify-content-end"><div class="col-sm-7 col-md-6">
+            <table class="totals-table w-100"><tr class="grand"><td>Total</td><td class="text-end">@Model.Total.Money()</td></tr></table>
+        </div></div>
+
+        @if (!string.IsNullOrEmpty(Model.ClinicalNotes)) { <div class="mt-3 small text-muted">Clinical notes: @Model.ClinicalNotes</div> }
+        @if (Model.Status is LabOrderStatus.Ordered or LabOrderStatus.SampleCollected)
+        {
+            <div class="mt-3 small text-muted">Results will appear here once the laboratory uploads them.</div>
+        }
+    </div>
+
+    @if (Model.CanCollect || Model.CanCancel)
+    {
+        <div class="no-print mt-3" style="max-width:820px;margin:0 auto">
+            <div class="card"><div class="card-body d-flex flex-wrap gap-2">
+                @if (Model.CanCollect)
+                {
+                    <form asp-action="Collect" asp-route-id="@Model.Id" method="post"><button class="btn btn-clinic btn-sm"><i class="bi bi-droplet"></i> Mark sample collected</button></form>
+                }
+                @if (Model.CanCancel)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel order @Model.Number?');"><button class="btn btn-outline-danger btn-sm">Cancel order</button></form>
+                }
+            </div></div>
+        </div>
+    }
+</div>

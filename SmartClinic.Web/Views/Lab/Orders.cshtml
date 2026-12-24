@@ -1,0 +1,75 @@
+@model LabOrdersViewModel
+@{
+    ViewData["Title"] = Model.Role == Roles.Patient ? "My Lab Orders" : "Lab Orders";
+    var f = Model.Filter;
+    var export = new ExportLinks("lab-orders", new Dictionary<string, string?>
+    {
+        ["Status"] = f.Status?.ToString(), ["From"] = f.From?.Iso(), ["To"] = f.To?.Iso(), ["Q"] = f.Q
+    }, "Export");
+}
+@functions {
+    static string StatusClass(LabOrderStatus s) => s switch
+    {
+        LabOrderStatus.Ordered => "bg-primary",
+        LabOrderStatus.SampleCollected => "bg-info text-dark",
+        LabOrderStatus.Completed => "bg-success",
+        _ => "bg-secondary"
+    };
+    static string StatusText(LabOrderStatus s) => s == LabOrderStatus.SampleCollected ? "Sample collected" : s.ToString();
+}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">@ViewData["Title"]</h3>
+            <p class="text-muted mb-0">@(Model.Role == Roles.Admin ? "All lab orders." : Model.Role == Roles.Doctor ? "Lab orders you placed." : "Tests ordered for you.")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <partial name="_ExportButtons" model="export" />
+            <a asp-action="Index" class="btn btn-clinic"><i class="bi bi-clipboard2-plus"></i> @(Model.Role == Roles.Patient ? "Browse tests" : "New order")</a>
+        </div>
+    </div>
+
+    <div class="card card-body mb-3">
+        <form asp-action="Orders" method="get" class="row g-2 align-items-end">
+            @if (Model.Role != Roles.Patient)
+            {
+                <div class="col-md-3"><label class="form-label small mb-1">Search</label><input name="Q" value="@f.Q" class="form-control form-control-sm" placeholder="Order no. or patient" /></div>
+            }
+            <div class="col-md-3">
+                <label class="form-label small mb-1">Status</label>
+                <select name="Status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var s in Enum.GetValues<LabOrderStatus>()) { <option value="@s" selected="@(f.Status == s)">@StatusText(s)</option> }
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-1">From</label><input type="date" name="From" value="@f.From?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2"><label class="form-label small mb-1">To</label><input type="date" name="To" value="@f.To?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-clinic btn-sm flex-fill">Filter</button>
+                <a asp-action="Orders" class="btn btn-outline-clinic btn-sm flex-fill">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Order</th><th>Date</th>@if (Model.Role != Roles.Patient) { <th>Patient</th> }@if (Model.Role != Roles.Doctor) { <th>Doctor</th> }<th>Tests</th><th class="text-end">Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @if (!Model.Items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">No lab orders found.</td></tr> }
+            @foreach (var o in Model.Items)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@o.Id" class="link-clinic fw-semibold">@o.Number</a>@if (o.Priority == LabPriority.Urgent) { <span class="badge bg-danger ms-1">Urgent</span> }</td>
+                    <td class="small">@o.OrderedAt.ToString("dd MMM yyyy HH:mm")</td>
+                    @if (Model.Role != Roles.Patient) { <td>@o.PatientName</td> }
+                    @if (Model.Role != Roles.Doctor) { <td>@(o.DoctorName ?? "Front desk")</td> }
+                    <td class="small">@o.TestNames</td>
+                    <td class="text-end">@o.Total.Money()</td>
+                    <td><span class="badge @StatusClass(o.Status)">@StatusText(o.Status)</span></td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-clinic">View</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+</div>

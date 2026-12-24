@@ -1,0 +1,36 @@
+@model EmrIndexViewModel
+@{ ViewData["Title"] = "Patient Records"; }
+<div class="container py-4">
+    <div class="mb-3">
+        <h3 class="mb-1">Patient records (EMR)</h3>
+        <p class="text-muted mb-0">Find a patient to read their visit history. To write a new record, open the appointment and press EMR.</p>
+    </div>
+
+    <div class="card card-body mb-3">
+        <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2">
+            <input name="q" value="@Model.Q" class="form-control" style="max-width:360px" placeholder="Name, user ID, patient code or phone" />
+            <button class="btn btn-clinic" type="submit"><i class="bi bi-search"></i> Search</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Reset</a>
+        </form>
+    </div>
+
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Patient</th><th>Code</th><th>Phone</th><th class="text-center">Visits</th><th>Last visit</th><th></th></tr></thead>
+            <tbody>
+            @if (!Model.Patients.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No patients found.</td></tr> }
+            @foreach (var p in Model.Patients)
+            {
+                <tr>
+                    <td><strong>@p.Name</strong><div class="small text-muted">@p.UserName</div></td>
+                    <td>@p.Code</td>
+                    <td class="small">@p.Phone</td>
+                    <td class="text-center">@p.Visits</td>
+                    <td>@(p.LastVisit?.Pretty() ?? "-")</td>
+                    <td class="text-end"><a asp-action="History" asp-route-patientId="@p.UserId" class="btn btn-sm btn-clinic">History</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+</div>
