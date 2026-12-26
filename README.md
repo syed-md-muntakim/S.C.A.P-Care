@@ -1,26 +1,41 @@
 # S.C.A.P-Care
 Smart Clinic Appointment &amp; Patient Care System
 
+---
+## 👨🏻‍💻 Developers
 
-# Pre-req: One-time PC setup
+| Student ID | Name |
+|---|---|
+| 23101020 | Saima Afroze |
+| 22299456 | Syed Md. Muntakim |
+| 21301158 | Abu Sadat Md. Istihad Bari |
+| 24341189 |Tashfiq Ahsan |
+---
+## Class Diagram
 
-Install .NET 10 SDK: check with dotnet --version.
+<img width="1023" height="807" alt="image" src="https://github.com/user-attachments/assets/57ba16b4-a9de-48da-b880-f38acbed67fe" />
 
-SQL Server Express: during install, tick the LocalDB feature. Check with sqllocaldb info, which should list MSSQLLocalDB.
+---
 
-VS Code extensions: C# Dev Kit, C#, SQL Server (mssql), GitLens, REST Client. The branch includes .vscode/extensions.json, so VS Code will prompt you to install them.
+## Pre-req: One-time PC setup
 
-EF CLI: dotnet tool install --global dotnet-ef --version 10.0.*
+- Install .NET 10 SDK: check with dotnet --version.
 
-Git and a GitHub account.
+- SQL Server Express: during install, tick the LocalDB feature. Check with sqllocaldb info, which should list MSSQLLocalDB.
 
-# Follow instruction step by step to run it properly.
+- VS Code extensions: C# Dev Kit, C#, SQL Server (mssql), GitLens, REST Client. The branch includes .vscode/extensions.json, so VS Code will prompt you to install them.
+
+- EF CLI: dotnet tool install --global dotnet-ef --version 10.0.*
+
+- Git and a GitHub account.
+
+## Follow instruction step by step to run it properly.
 
 Run instructions - 
 
 Open folder in VS code, then open Terminal
 
-# Commands on terminal
+**Commands on terminal**
 
 cd .\SmartClinic.Web\
 
@@ -50,18 +65,12 @@ dotnet run
 
 # Open http://localhost:5080/ in your browser...
 
+
 # Quick test after it runs
 
 Admin: admin / @dmin123 shows Foundation links such as “Doctors & Schedules” and “Patient Accounts”.
 
 Demo doctors: dr.rahman and dr.sultana (Doctor@123) and patient1 (Patient@123) come from the Foundation seeder.
 
-Patient:
-/Doctors search works.
-“My Account” opens.
-
-Doctor: “My Schedule” opens.
-
-Seeder overlap: dr.rahman is created by both my sample seeder and your teammate’s. The first one to run wins, so the display name may differ from the teammate’s version.
 
 ---------------------------------------------------------------------------------
