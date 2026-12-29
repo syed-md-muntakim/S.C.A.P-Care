@@ -13,9 +13,10 @@
         LabOrderStatus.Ordered => "bg-primary",
         LabOrderStatus.SampleCollected => "bg-info text-dark",
         LabOrderStatus.Completed => "bg-success",
+        LabOrderStatus.ResultsUploaded => "bg-warning text-dark",
         _ => "bg-secondary"
     };
-    static string StatusText(LabOrderStatus s) => s == LabOrderStatus.SampleCollected ? "Sample collected" : s.ToString();
+    static string StatusText(LabOrderStatus s) => s switch { LabOrderStatus.SampleCollected => "Sample collected", LabOrderStatus.ResultsUploaded => "Awaiting review", _ => s.ToString() };
 }
 <div class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">

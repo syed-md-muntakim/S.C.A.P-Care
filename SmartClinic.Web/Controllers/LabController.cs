@@ -14,7 +14,8 @@ public class LabController : Controller
 {
     private const string Staff = Roles.Admin + "," + Roles.Doctor;
     private readonly ILabService _lab;
-    public LabController(ILabService lab) => _lab = lab;
+    private readonly ILabResultService _results;
+    public LabController(ILabService lab, ILabResultService results) { _lab = lab; _results = results; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private string Role => User.IsInRole(Roles.Admin) ? Roles.Admin : User.IsInRole(Roles.Doctor) ? Roles.Doctor : Roles.Patient;
@@ -92,7 +93,9 @@ public class LabController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var vm = await _lab.GetOrderAsync(id, UserId, Role);
-        return vm is null ? NotFound() : View(vm);
+        if (vm is null) return NotFound();
+        vm.Results = await _results.GetViewAsync(id, UserId, Role);
+        return View(vm);
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Admin)]

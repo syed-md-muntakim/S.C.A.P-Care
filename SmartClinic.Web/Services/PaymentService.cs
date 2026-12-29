@@ -29,7 +29,6 @@ public interface IPaymentService
 public class PaymentService : IPaymentService
 {
     public const string OnlineMethod = "Online (Stripe)";
-    private const decimal MinimumCharge = 0.50m;     // Stripe's smallest charge (in the charge currency)
 
     private readonly IPaymentRepository _payments;
     private readonly IInvoiceRepository _invoices;
@@ -45,8 +44,18 @@ public class PaymentService : IPaymentService
         _payments = payments; _invoices = invoices; _stripe = stripe; _users = users; _email = email; _cfg = cfg; _log = log;
     }
 
-    // Stripe test mode may not accept BDT. Default: charge in USD at Stripe:BdtPerUnit (BDT per 1 USD). Set Currency = bdt to charge 1:1.
-    private string Currency => (_cfg["Stripe:Currency"] ?? "usd").Trim().ToLowerInvariant();
+    // Default: charge in BDT, exactly the bill (1:1). To charge in USD instead set Stripe:Currency = usd and Stripe:BdtPerUnit (BDT per 1 USD).
+    private string Currency => string.IsNullOrWhiteSpace(_cfg["Stripe:Currency"]) ? "bdt" : _cfg["Stripe:Currency"]!.Trim().ToLowerInvariant();
+
+    // Stripe's smallest charge. The real value depends on your Stripe settlement currency; override with Stripe:MinimumCharge if needed.
+    private decimal MinimumCharge
+    {
+        get
+        {
+            var configured = _cfg.GetValue<decimal?>("Stripe:MinimumCharge") ?? 0m;
+            return configured > 0 ? configured : Currency == "bdt" ? 60m : 0.50m;
+        }
+    }
     private decimal Rate => Currency == "bdt" ? 1m : Math.Max(0.0001m, _cfg.GetValue<decimal?>("Stripe:BdtPerUnit") ?? 120m);
 
     // ------------------------------------------------------------------ 1. start
@@ -63,7 +72,7 @@ public class PaymentService : IPaymentService
         if (inv.Status != InvoiceStatus.Unpaid || inv.TotalPayable <= 0) return new(false, "This invoice cannot be paid online.");
 
         var charged = Math.Round(inv.TotalPayable / Rate, 2, MidpointRounding.AwayFromZero);
-        if (charged < MinimumCharge) return new(false, "This amount is below the minimum for online payment. Please pay at the clinic reception.");
+        if (charged < MinimumCharge) return new(false, $"This amount is below the minimum for online payment ({MinimumCharge:0.##} {Currency.ToUpperInvariant()}). Please pay at the clinic reception.");
 
         // an earlier unfinished attempt is replaced by this one
         foreach (var old in await _payments.PendingForInvoiceAsync(inv.Id)) old.Status = PaymentStatus.Cancelled;
