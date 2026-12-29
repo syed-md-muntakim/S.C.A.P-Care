@@ -1,0 +1,7 @@
+@model AppointmentSummary
+<div class="card mb-3"><div class="card-body">
+    <div class="fw-semibold">@Model.DoctorName@(string.IsNullOrEmpty(Model.Specialty) ? "" : " - " + Model.Specialty)</div>
+    <div>@Model.Date.Pretty(), @Model.Start.Hm() - @Model.End.Hm()
+        @if (Model.Mode == ConsultationMode.Video) { <span class="badge bg-info text-dark ms-1"><i class="bi bi-camera-video"></i> Video</span> }</div>
+    <div class="small text-muted">Patient: @Model.PatientName@(string.IsNullOrEmpty(Model.Reason) ? "" : " - " + Model.Reason)</div>
+</div></div>
