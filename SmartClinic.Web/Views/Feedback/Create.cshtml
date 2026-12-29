@@ -1,0 +1,44 @@
+@using SmartClinic.Web.Services
+@model FeedbackFormViewModel
+@{ ViewData["Title"] = "Rate your visit"; }
+@section Styles { <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:640px">
+    <a asp-action="Index" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back</a>
+    <h3 class="mt-2 mb-1">@(Model.IsEdit ? "Change your review" : "Rate your visit")</h3>
+    <p class="text-muted">@Model.DoctorName@(string.IsNullOrEmpty(Model.Specialty) ? "" : " - " + Model.Specialty) &middot; @Model.Date.Pretty()</p>
+
+    <form asp-action="Create" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="AppointmentId" />
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">How was your visit?</label>
+            <div class="star-input">
+                @for (var i = 5; i >= 1; i--)
+                {
+                    <input type="radio" name="Rating" id="star@(i)" value="@i" checked="@(Model.Rating == i)" />
+                    <label for="star@(i)" title="@i star@(i > 1 ? "s" : "")">&#9733;</label>
+                }
+            </div>
+            <span asp-validation-for="Rating" class="text-danger small d-block"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Tell us about the doctor, waiting time and the clinic (required for 1 or 2 stars)"></textarea>
+            <span asp-validation-for="Comment" class="text-danger small"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsAnonymous" class="form-check-input" />
+            <label asp-for="IsAnonymous" class="form-check-label"></label>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-clinic"><i class="bi bi-send"></i> @(Model.IsEdit ? "Save changes" : "Submit review")</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Cancel</a>
+        </div>
+        <div class="form-text mt-2">You can change a review for @FeedbackService.EditWindowDays days, until the doctor replies.</div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

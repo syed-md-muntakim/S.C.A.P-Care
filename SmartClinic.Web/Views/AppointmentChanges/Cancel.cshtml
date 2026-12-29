@@ -1,0 +1,19 @@
+@model CancelPageViewModel
+@{ ViewData["Title"] = "Cancel appointment"; }
+<div class="container py-4" style="max-width:640px">
+    <a asp-controller="Appointments" asp-action="Index" class="link-clinic small"><i class="bi bi-arrow-left"></i> Appointments</a>
+    <h3 class="mt-2 mb-3">Cancel appointment</h3>
+    <partial name="_Alerts" />
+    <partial name="_Summary" model="Model.Appointment" />
+    @if (Model.IsLate) { <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> This is a late cancellation (inside the free-change window). A reason is required.</div> }
+    @if (Model.MoneyNote is not null) { <div class="alert alert-info">@Model.MoneyNote</div> }
+    <p class="small text-muted">@Model.PolicyNote</p>
+    <form asp-action="Cancel" asp-route-id="@Model.Appointment.Id" method="post">
+        <label class="form-label">Reason@(Model.ReasonRequired || Model.Role == Roles.Doctor ? "" : " (optional)")</label>
+        <textarea name="reason" class="form-control mb-3" rows="2" maxlength="300" required="@(Model.ReasonRequired || Model.Role == Roles.Doctor)"></textarea>
+        <div class="d-flex gap-2">
+            <button class="btn btn-danger" onclick="return confirm('Cancel this appointment?');">Cancel appointment</button>
+            <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-clinic">Keep it</a>
+        </div>
+    </form>
+</div>

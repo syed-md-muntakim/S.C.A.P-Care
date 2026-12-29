@@ -1,0 +1,87 @@
+@model AnalyticsViewModel
+@using System.Text.Json
+@using SmartClinic.Web.Services
+@{
+    ViewData["Title"] = "Analytics";
+    var export = new ExportLinks("analytics-summary", new Dictionary<string, string?> { ["From"] = Model.From.Iso(), ["To"] = Model.To.Iso() }, "Export");
+    var opts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var requested = Model.Days;
+}
+@section Styles { <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container-fluid px-lg-4 py-4">
+    <div class="dash-head">
+        <div>
+            <h3 class="mb-1">Analytics</h3>
+            <p class="text-muted mb-0">@Model.From.Pretty() to @Model.To.Pretty()@(Model.Role == Roles.Doctor ? " - your own patients and visits" : " - the whole clinic")</p>
+        </div>
+        <div class="dash-actions">
+            @foreach (var d in IAnalyticsService.Ranges)
+            {
+                <a asp-action="Index" asp-route-days="@d" class="btn btn-sm @(requested == d ? "btn-clinic" : "btn-outline-clinic")">@(d == 365 ? "1 year" : d + " days")</a>
+            }
+            <partial name="_ExportButtons" model="export" />
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        @foreach (var k in Model.Kpis)
+        {
+            <div class="col-6 col-md-4 col-xl-3"><div class="an-tile"><div class="an-label">@k.Label</div><div class="an-value">@k.Value</div>@if (k.Hint is not null) { <div class="small text-muted">@k.Hint</div> }</div></div>
+        }
+    </div>
+
+    <div class="row g-3 mb-3">
+        @foreach (var c in Model.Charts)
+        {
+            var wide = c.Id is "byDay" or "revenue";
+            <div class="@(wide ? "col-lg-8" : "col-lg-4") col-md-6">
+                <div class="card h-100"><div class="card-header fw-semibold">@c.Title</div><div class="card-body">
+                    @if (c.IsEmpty) { <div class="text-muted small py-4 text-center">No data in this period.</div> }
+                    else { <div class="chart-wrap"><canvas data-an="@JsonSerializer.Serialize(c, opts)"></canvas></div> }
+                </div></div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-3">
+        @if (Model.Role == Roles.Admin)
+        {
+            <div class="col-12">
+                <div class="card"><div class="card-header fw-semibold">Doctors</div>
+                    <div class="table-responsive"><table class="table align-middle mb-0">
+                        <thead><tr><th>Doctor</th><th class="text-end">Appointments</th><th class="text-end">Completed</th><th class="text-end">Rating</th><th class="text-end">Revenue</th></tr></thead>
+                        <tbody>
+                        @foreach (var d in Model.Doctors)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@d.Name<div class="small text-muted fw-normal">@d.Specialty</div></td>
+                                <td class="text-end">@d.Appointments</td><td class="text-end">@d.Completed</td>
+                                <td class="text-end">@(d.Rating is { } r ? r.ToString("0.0") + " (" + d.RatingCount + ")" : "-")</td>
+                                <td class="text-end">@d.Revenue.Money()</td>
+                            </tr>
+                        }
+                        @if (!Model.Doctors.Any()) { <tr><td colspan="5" class="text-center text-muted py-3">No activity in this period.</td></tr> }
+                        </tbody>
+                    </table></div></div>
+            </div>
+        }
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-header fw-semibold">Top diagnoses</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var d in Model.Diagnoses) { <li class="list-group-item d-flex justify-content-between"><span>@d.Name</span><span class="badge bg-secondary">@d.Count</span></li> }
+                    @if (!Model.Diagnoses.Any()) { <li class="list-group-item text-muted">No finalized visits in this period.</li> }
+                </ul></div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-header fw-semibold">Top lab tests</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var d in Model.LabTests) { <li class="list-group-item d-flex justify-content-between"><span>@d.Name</span><span class="badge bg-secondary">@d.Count</span></li> }
+                    @if (!Model.LabTests.Any()) { <li class="list-group-item text-muted">No lab orders in this period.</li> }
+                </ul></div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/analytics.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,59 @@
+@model ReschedulePageViewModel
+@{ ViewData["Title"] = "Reschedule appointment"; }
+<div class="container py-4" style="max-width:720px">
+    <a asp-controller="Appointments" asp-action="Index" class="link-clinic small"><i class="bi bi-arrow-left"></i> Appointments</a>
+    <h3 class="mt-2 mb-3">Reschedule appointment</h3>
+    <partial name="_Alerts" />
+    <partial name="_Summary" model="Model.Appointment" />
+    @if (Model.ChangesLeft is { } left) { <div class="alert alert-secondary py-2">You can reschedule this appointment @left more time(s).</div> }
+    @if (Model.IsLate) { <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> This is a late change (inside the free-change window). A reason is required.</div> }
+    <p class="small text-muted">@Model.PolicyNote Same doctor, same type of visit.</p>
+
+    <form asp-action="Reschedule" asp-route-id="@Model.Appointment.Id" method="post" id="reForm">
+        <input type="hidden" name="date" id="dateIso" />
+        <input type="hidden" name="start" id="startIso" />
+        <div class="mb-3">
+            <label class="form-label">New date</label>
+            <input type="date" id="dateInput" class="form-control" min="@Model.MinDate" max="@Model.MaxDate" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">New time</label>
+            <div id="slots" class="d-flex flex-wrap gap-2"><span class="text-muted small">Choose a date to see the free slots.</span></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Reason@(Model.ReasonRequired ? "" : " (optional)")</label>
+            <textarea name="reason" class="form-control" rows="2" maxlength="300" required="@Model.ReasonRequired"></textarea>
+        </div>
+        <button class="btn btn-clinic" id="submitBtn" disabled>Move appointment</button>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-clinic">Back</a>
+    </form>
+</div>
+@section Scripts {
+<script>
+(function () {
+    const doctorId = '@Model.DoctorId', url = '@Url.Action("Slots", "Appointments")';
+    const dateInput = document.getElementById('dateInput'), slots = document.getElementById('slots');
+    const dateIso = document.getElementById('dateIso'), startIso = document.getElementById('startIso'), btn = document.getElementById('submitBtn');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    dateInput.addEventListener('change', async () => {
+        startIso.value = ''; btn.disabled = true; dateIso.value = dateInput.value;
+        if (!dateInput.value) return;
+        slots.innerHTML = '<span class="text-muted small">Loading...</span>';
+        try {
+            const r = await fetch(url + '?doctorId=' + encodeURIComponent(doctorId) + '&date=' + dateInput.value);
+            const d = await r.json();
+            if (d.isPast) { slots.innerHTML = '<span class="text-danger small">That date is in the past.</span>'; return; }
+            if (d.onLeave) { slots.innerHTML = '<span class="text-danger small">The doctor is on leave' + (d.leaveReason ? ': ' + esc(d.leaveReason) : '') + '.</span>'; return; }
+            if (!d.slots.length) { slots.innerHTML = '<span class="text-muted small">No slots on that date.</span>'; return; }
+            slots.innerHTML = d.slots.map(s => '<button type="button" class="btn btn-sm ' + (s.booked ? 'btn-outline-secondary' : 'btn-outline-clinic') + '" data-start="' + esc(s.start) + '"' + (s.booked ? ' disabled' : '') + '>' + esc(s.start) + '</button>').join('');
+        } catch { slots.innerHTML = '<span class="text-danger small">Slots could not be loaded.</span>'; }
+    });
+    slots.addEventListener('click', e => {
+        const b = e.target.closest('[data-start]'); if (!b) return;
+        slots.querySelectorAll('.btn-clinic').forEach(x => { x.classList.remove('btn-clinic'); x.classList.add('btn-outline-clinic'); });
+        b.classList.remove('btn-outline-clinic'); b.classList.add('btn-clinic');
+        startIso.value = b.dataset.start; btn.disabled = false;
+    });
+})();
+</script>
+}
