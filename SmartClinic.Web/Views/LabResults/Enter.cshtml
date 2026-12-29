@@ -1,0 +1,56 @@
+@model LabResultFormViewModel
+@using SmartClinic.Web.Services
+@{ ViewData["Title"] = "Enter results " + Model.Number; }
+@section Styles { <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:1000px">
+    <a asp-controller="Lab" asp-action="Details" asp-route-id="@Model.OrderId" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back to order</a>
+    <h3 class="mt-2 mb-0">@(Model.IsUpdate ? "Update results" : "Enter results") - @Model.Number</h3>
+    <div class="text-muted mb-3">Patient: @Model.PatientName</div>
+    <partial name="_Alerts" />
+
+    <form asp-action="Enter" method="post" enctype="multipart/form-data" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="OrderId" />
+        <div class="card mb-3"><div class="card-header fw-semibold">Test values</div>
+            <div class="card-body">
+                <p class="small text-muted">If you enter a number and a reference range such as <code>70-100</code>, the flag is set automatically. A report file can replace the values.</p>
+                @for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    <div class="rx-row">
+                        <input type="hidden" asp-for="Lines[i].ItemId" />
+                        <div class="fw-semibold mb-2"><code>@Model.Lines[i].TestCode</code> @Model.Lines[i].TestName</div>
+                        <div class="row g-2">
+                            <div class="col-md-3"><label class="form-label small mb-0">Result</label><input asp-for="Lines[i].ResultValue" class="form-control" maxlength="100" /><span asp-validation-for="Lines[i].ResultValue" class="text-danger small"></span></div>
+                            <div class="col-md-2"><label class="form-label small mb-0">Unit</label><input asp-for="Lines[i].ResultUnit" class="form-control" maxlength="30" /></div>
+                            <div class="col-md-3"><label class="form-label small mb-0">Reference range</label><input asp-for="Lines[i].ReferenceRange" class="form-control" maxlength="100" placeholder="e.g. 70-100" /></div>
+                            <div class="col-md-4">
+                                <label class="form-label small mb-0">Flag</label>
+                                <select asp-for="Lines[i].ResultFlag" class="form-select">
+                                    <option value="None">Automatic / none</option>
+                                    <option value="Normal">Normal</option><option value="Low">Low</option><option value="High">High</option><option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="col-12"><label class="form-label small mb-0">Remarks</label><input asp-for="Lines[i].ResultRemarks" class="form-control" maxlength="300" /></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-3"><div class="card-header fw-semibold">Report files (PDF, JPG or PNG, up to @(LabResultService.MaxFileBytes / 1024 / 1024) MB each, @LabResultService.MaxFiles files)</div>
+            <div class="card-body">
+                @foreach (var f in Model.Files)
+                {
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <a asp-action="Download" asp-route-id="@f.Id" class="link-clinic"><i class="bi bi-file-earmark-medical"></i> @f.FileName</a>
+                        <span class="small text-muted">@f.SizeText</span>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" formaction="@Url.Action("DeleteFile", new { id = f.Id, orderId = Model.OrderId })" formnovalidate onclick="return confirm('Remove this file?');">Remove</button>
+                    </div>
+                }
+                <input type="file" name="NewFiles" class="form-control mt-3" multiple accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+        </div>
+        <button class="btn btn-clinic"><i class="bi bi-cloud-upload"></i> @(Model.IsUpdate ? "Save changes" : "Save and send for review")</button>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
