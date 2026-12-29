@@ -1,0 +1,40 @@
+@model PrescriptionIndexViewModel
+@{ ViewData["Title"] = "Prescriptions"; }
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="mb-0">Prescriptions</h3>
+        @if (Model.Role == Roles.Doctor) { <a asp-controller="Emr" asp-action="Index" class="btn btn-outline-clinic">Write from a visit</a> }
+    </div>
+    <partial name="_Alerts" />
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5"><input name="Q" value="@Model.Filter.Q" class="form-control" placeholder="Number, patient or medicine" /></div>
+        @if (Model.Role == Roles.Doctor)
+        {
+            <div class="col-md-3">
+                <select name="Status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var s in Enum.GetValues<PrescriptionStatus>()) { <option value="@s" selected="@(Model.Filter.Status == s)">@s</option> }
+                </select>
+            </div>
+        }
+        <div class="col-auto"><button class="btn btn-clinic">Search</button></div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Number</th><th>Date</th><th>@(Model.Role == Roles.Doctor ? "Patient" : "Doctor")</th><th>Medicines</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Items)
+        {
+            <tr>
+                <td class="fw-semibold">@p.Number</td>
+                <td>@(p.Date?.Pretty())</td>
+                <td>@(Model.Role == Roles.Doctor ? p.PatientName : p.DoctorName)</td>
+                <td class="small">@p.Medicines</td>
+                <td><span class="badge @(p.Status == PrescriptionStatus.Issued ? "bg-success" : p.Status == PrescriptionStatus.Cancelled ? "bg-danger" : "bg-warning text-dark")">@p.Status</span></td>
+                <td class="text-end"><a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-clinic">Open</a></td>
+            </tr>
+        }
+        @if (!Model.Items.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No prescriptions yet.</td></tr> }
+        </tbody>
+    </table></div></div>
+</div>
