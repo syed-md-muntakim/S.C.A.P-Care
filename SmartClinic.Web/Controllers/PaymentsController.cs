@@ -27,7 +27,8 @@ public class PaymentsController : Controller
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Patient)]
     public async Task<IActionResult> Checkout(int invoiceId)
     {
-        var baseUrl = (_cfg["Payments:PublicBaseUrl"] ?? $"{Request.Scheme}://{Request.Host}").TrimEnd('/');
+        var configured = _cfg["Payments:PublicBaseUrl"];
+        var baseUrl = (string.IsNullOrWhiteSpace(configured) ? $"{Request.Scheme}://{Request.Host}" : configured.Trim()).TrimEnd('/');
         var r = await _payments.StartCheckoutAsync(invoiceId, UserId, baseUrl);
         if (!r.Success || r.RedirectUrl is null)
         {
