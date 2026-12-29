@@ -1,0 +1,59 @@
+@model AppointmentChangesViewModel
+@{
+    ViewData["Title"] = "Cancellations and changes";
+    var f = Model.Filter;
+    var export = new ExportLinks("appointment-changes", new Dictionary<string, string?>
+    {
+        ["Status"] = f.Kind?.ToString(), ["From"] = f.From?.Iso(), ["To"] = f.To?.Iso()
+    }, "Export");
+}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="mb-0">@ViewData["Title"]</h3>
+        <div class="d-flex gap-2"><partial name="_ExportButtons" model="export" /></div>
+    </div>
+    <partial name="_Alerts" />
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <select name="Kind" class="form-select"><option value="">All changes</option>
+                @foreach (var k in Enum.GetValues<AppointmentChangeKind>()) { <option value="@k" selected="@(f.Kind == k)">@k</option> }
+            </select>
+        </div>
+        <div class="col-md-2"><input type="date" name="From" value="@f.From?.Iso()" class="form-control" /></div>
+        <div class="col-md-2"><input type="date" name="To" value="@f.To?.Iso()" class="form-control" /></div>
+        @if (Model.Role == Roles.Admin)
+        {
+            <div class="col-auto d-flex align-items-center"><div class="form-check"><input type="checkbox" class="form-check-input" id="rp" name="RefundPending" value="true" checked="@f.RefundPending" /><label class="form-check-label" for="rp">Refund pending</label></div></div>
+        }
+        <div class="col-auto"><button class="btn btn-clinic">Filter</button></div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>When</th><th>Change</th><th>Patient</th><th>Doctor</th><th>Appointment</th><th>Reason</th><th>Money</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Items)
+        {
+            <tr>
+                <td class="small">@c.At.ToString("dd MMM yyyy, HH:mm")<div class="text-muted">by @c.ChangedByRole</div></td>
+                <td><span class="badge @(c.Kind == AppointmentChangeKind.Cancelled ? "bg-secondary" : c.Kind == AppointmentChangeKind.NoShow ? "bg-warning text-dark" : "bg-primary")">@c.Kind</span>
+                    @if (c.IsLate && c.Kind != AppointmentChangeKind.NoShow) { <span class="badge bg-danger">Late</span> }</td>
+                <td>@c.PatientName</td><td>@c.DoctorName</td>
+                <td class="small">@c.FromDate.Pretty() @c.FromStart.Hm()
+                    @if (c.ToDate is { } td && c.ToStart is { } ts) { <span> &rarr; @td.Pretty() @ts.Hm()</span> }</td>
+                <td class="small">@c.Reason</td>
+                <td class="small">
+                    @if (c.RefundDue)
+                    {
+                        @if (c.RefundHandledAt is { } h) { <span class="text-success">Refund handled @h.ToString("dd MMM")</span> }
+                        else if (Model.Role == Roles.Admin)
+                        {
+                            <form asp-action="RefundHandled" asp-route-id="@c.Id" method="post"><button class="btn btn-sm btn-outline-clinic">Refund done</button></form>
+                        }
+                        else { <span class="text-danger">Refund due</span> }
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Nothing found.</td></tr> }
+        </tbody>
+    </table></div></div>
+</div>
