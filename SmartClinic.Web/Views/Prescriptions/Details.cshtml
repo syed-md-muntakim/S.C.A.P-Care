@@ -1,0 +1,75 @@
+@model PrescriptionDetailsViewModel
+@{
+    ViewData["Title"] = "Prescription " + Model.Number;
+    var export = new ExportLinks("prescription", new Dictionary<string, string?> { ["Id"] = Model.Id.ToString() }, "Export");
+    var badge = Model.Status switch { PrescriptionStatus.Issued => "bg-success", PrescriptionStatus.Cancelled => "bg-danger", _ => "bg-warning text-dark" };
+}
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:900px">
+    <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a asp-action="Index" class="link-clinic small"><i class="bi bi-arrow-left"></i> Prescriptions</a>
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.CanEdit) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic"><i class="bi bi-pencil"></i> Continue editing</a> }
+            @if (Model.Role == Roles.Doctor) { <a asp-controller="Emr" asp-action="Details" asp-route-id="@Model.VisitId" class="btn btn-outline-clinic">Visit</a> }
+            @if (Model.Status != PrescriptionStatus.Draft)
+            {
+                <button type="button" class="btn btn-outline-clinic" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+                <partial name="_ExportButtons" model="export" />
+            }
+        </div>
+    </div>
+    <partial name="_Alerts" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+        <div>
+            <h3 class="mb-0">Prescription @Model.Number</h3>
+            <div class="text-muted small">@Model.DoctorName@(string.IsNullOrEmpty(Model.Specialty) ? "" : " - " + Model.Specialty)
+                @(Model.IssuedDate is { } d ? " - Issued " + d.Pretty() : "")</div>
+        </div>
+        <span class="badge @badge">@Model.Status</span>
+    </div>
+
+    <partial name="~/Views/Emr/_PatientBanner.cshtml" model="Model.Patient" />
+    @if (!string.IsNullOrWhiteSpace(Model.Diagnosis)) { <div class="mb-3"><span class="small text-uppercase text-muted">Diagnosis</span><div>@Model.Diagnosis</div></div> }
+
+    @if (Model.Status == PrescriptionStatus.Cancelled)
+    {
+        <div class="alert alert-danger">This prescription was cancelled@(string.IsNullOrWhiteSpace(Model.CancelReason) ? "." : ": " + Model.CancelReason)</div>
+    }
+
+    <div class="card mb-3">
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Medicine</th><th>Dose</th><th>How often</th><th>Days</th><th>Instructions</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@i.DrugName@(string.IsNullOrEmpty(i.Strength) ? "" : " " + i.Strength)
+                        @if (!string.IsNullOrEmpty(i.GenericName)) { <div class="small text-muted">@i.GenericName</div> }</td>
+                    <td>@i.Dose</td><td>@i.Frequency</td><td>@i.DurationDays</td><td class="small">@i.Instructions</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <div class="mb-3"><div class="small text-uppercase text-muted">Advice</div><div class="note-block">@Model.Notes</div></div> }
+
+    @if (Model.Role == Roles.Doctor && !string.IsNullOrWhiteSpace(Model.WarningSummary))
+    {
+        <div class="card mb-3 no-print"><div class="card-header fw-semibold">Warnings at the time of issuing</div><div class="card-body">
+            <div class="small" style="white-space:pre-line">@Model.WarningSummary</div>
+            @if (!string.IsNullOrWhiteSpace(Model.OverrideReason)) { <hr /><div class="small text-uppercase text-muted">Reason for continuing</div><div>@Model.OverrideReason</div> }
+        </div></div>
+    }
+
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="no-print card card-body">
+            <label class="form-label">Cancel this prescription</label>
+            <div class="input-group">
+                <input name="reason" class="form-control" maxlength="300" placeholder="Reason" required />
+                <button class="btn btn-outline-danger" onclick="return confirm('Cancel this prescription? The patient will no longer see it as valid.');">Cancel prescription</button>
+            </div>
+        </form>
+    }
+</div>
