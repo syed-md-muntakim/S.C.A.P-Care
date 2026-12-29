@@ -26,6 +26,10 @@
             <a class="side-link @On("Lab", "Orders")" asp-controller="Lab" asp-action="Orders"><i class="bi bi-card-checklist"></i><span>Lab Orders</span></a>
             <a class="side-link @On("Payments")" asp-controller="Payments" asp-action="Index"><i class="bi bi-credit-card"></i><span>Online Payments</span></a>
             <a class="side-link @On("Reminders")" asp-controller="Reminders" asp-action="Index"><i class="bi bi-bell"></i><span>Reminders</span></a>
+            <a class="side-link @On("AppointmentChanges")" asp-controller="AppointmentChanges" asp-action="History"><i class="bi bi-calendar-x"></i><span>Cancellations</span></a>
+            <a class="side-link @On("Feedback")" asp-controller="Feedback" asp-action="Index"><i class="bi bi-star"></i><span>Patient Feedback</span></a>
+            <a class="side-link @On("DrugInteractions")" asp-controller="DrugInteractions" asp-action="Index"><i class="bi bi-shield-exclamation"></i><span>Drug Interactions</span></a>
+            <a class="side-link @On("Analytics")" asp-controller="Analytics" asp-action="Index"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
             <a class="side-link @On("Reports")" asp-controller="Reports" asp-action="Index"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a>
             <a class="side-link @On("Beds")" asp-controller="Beds" asp-action="Index"><i class="bi bi-hospital"></i><span>Beds &amp; Cabins</span></a>
             <a class="side-link @On("MedicineInventory")" asp-controller="MedicineInventory" asp-action="Index"><i class="bi bi-capsule"></i><span>Medicine Inventory</span></a>
@@ -47,9 +51,13 @@
             <a class="side-link @On("Queue", "Index")" asp-controller="Queue" asp-action="Index"><i class="bi bi-people"></i><span>Live Queue</span></a>
             <a class="side-link @On("Telemedicine")" asp-controller="Telemedicine" asp-action="Index"><i class="bi bi-camera-video"></i><span>Video Consultations</span></a>
             <a class="side-link @On("Emr")" asp-controller="Emr" asp-action="Index"><i class="bi bi-journal-medical"></i><span>Patient Records</span></a>
+            <a class="side-link @On("Prescriptions")" asp-controller="Prescriptions" asp-action="Index"><i class="bi bi-prescription2"></i><span>Prescriptions</span></a>
             <a class="side-link @On("Lab", "Index")" asp-controller="Lab" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i><span>Lab Tests</span></a>
             <a class="side-link @On("Lab", "Orders")" asp-controller="Lab" asp-action="Orders"><i class="bi bi-card-checklist"></i><span>Lab Orders</span></a>
             <a class="side-link @On("Queue", "Board")" asp-controller="Queue" asp-action="Board"><i class="bi bi-display"></i><span>Live Board</span></a>
+            <a class="side-link @On("Feedback")" asp-controller="Feedback" asp-action="Index"><i class="bi bi-star"></i><span>My Reviews</span></a>
+            <a class="side-link @On("AppointmentChanges")" asp-controller="AppointmentChanges" asp-action="History"><i class="bi bi-calendar-x"></i><span>Cancellations</span></a>
+            <a class="side-link @On("Analytics")" asp-controller="Analytics" asp-action="Index"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
             <a class="side-link @On("Reports")" asp-controller="Reports" asp-action="Index"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a>
 
             <div class="side-heading">Clinic</div>
@@ -71,6 +79,8 @@
             <a class="side-link @On("Lab", "Index")" asp-controller="Lab" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i><span>Lab Tests</span></a>
             <a class="side-link @On("Lab", "Orders")" asp-controller="Lab" asp-action="Orders"><i class="bi bi-card-checklist"></i><span>My Lab Orders</span></a>
             <a class="side-link @On("Emr")" asp-controller="Emr" asp-action="History"><i class="bi bi-journal-medical"></i><span>Medical History</span></a>
+            <a class="side-link @On("Prescriptions")" asp-controller="Prescriptions" asp-action="Index"><i class="bi bi-prescription2"></i><span>My Prescriptions</span></a>
+            <a class="side-link @On("Feedback")" asp-controller="Feedback" asp-action="Index"><i class="bi bi-star"></i><span>My Feedback</span></a>
             <a class="side-link @On("Reports")" asp-controller="Reports" asp-action="Index"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a>
             <a class="side-link @On("Queue", "Board")" asp-controller="Queue" asp-action="Board"><i class="bi bi-display"></i><span>Live Board</span></a>
 
