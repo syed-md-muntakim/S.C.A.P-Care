@@ -36,6 +36,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<VisitRecord> VisitRecords => Set<VisitRecord>();
     public DbSet<Payment> Payments => Set<Payment>();
 
+    // Sprint 4: feedback, e-prescription, lab result files, appointment change history
+    public DbSet<Feedback> Feedbacks => Set<Feedback>();
+    public DbSet<DrugInteraction> DrugInteractions => Set<DrugInteraction>();
+    public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<PrescriptionItem> PrescriptionItems => Set<PrescriptionItem>();
+    public DbSet<LabResultFile> LabResultFiles => Set<LabResultFile>();
+    public DbSet<AppointmentChange> AppointmentChanges => Set<AppointmentChange>();
+
     // Other sprint entities will be added by their respective feature branches.
 
     // Sprint 1: DbSet<DoctorShift>, DbSet<Bed>, DbSet<Medicine> ...
@@ -76,6 +84,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.ApplyConfiguration(new InvoiceItemConfiguration());
 
         builder.ApplyConfiguration(new NotificationLogConfiguration());
+        builder.ApplyConfiguration(new FeedbackConfiguration());
+        builder.ApplyConfiguration(new DrugInteractionConfiguration());
+        builder.ApplyConfiguration(new PrescriptionConfiguration());
+        builder.ApplyConfiguration(new PrescriptionItemConfiguration());
+        builder.ApplyConfiguration(new LabResultFileConfiguration());
+        builder.ApplyConfiguration(new AppointmentChangeConfiguration());
         builder.ApplyConfiguration(new LabTestConfiguration());
         builder.ApplyConfiguration(new LabOrderConfiguration());
         builder.ApplyConfiguration(new LabOrderItemConfiguration());
