@@ -52,6 +52,7 @@ builder.Services.AddClinicOperations();
 
 // Sprint 3 #7 Telemedicine, #13 Reminders, #9 Lab tests, #12 Online payment, #5 EMR.
 builder.Services.AddClinicalCare(builder.Configuration);
+builder.Services.AddInsights(builder.Configuration);       // Sprint 4
 
 builder.Services.AddControllersWithViews();
 
@@ -71,6 +72,7 @@ using (var scope = app.Services.CreateScope())
     }
     await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
     await LabCatalogSeeder.SeedAsync(scope.ServiceProvider); // lab test catalog (master data, every environment)
+    await DrugInteractionSeeder.SeedAsync(scope.ServiceProvider); // Sprint 4: starting drug interaction rules (only when the table is empty)
 
     if (app.Environment.IsDevelopment())
     {
