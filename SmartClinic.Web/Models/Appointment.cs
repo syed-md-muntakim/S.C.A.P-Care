@@ -1,4 +1,4 @@
- using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmartClinic.Web.Models;
 
@@ -28,6 +28,9 @@ public class Appointment : BaseEntity
     /// <summary>Sprint 3 telemedicine: a Video appointment gets a meeting link when it is booked.</summary>
     public ConsultationMode Mode { get; set; } = ConsultationMode.InPerson;
     [StringLength(300)] public string? MeetingUrl { get; set; }
+
+    /// <summary>Sprint 4 #6: how often the slot was moved. The policy limits it.</summary>
+    public int RescheduleCount { get; set; }
 
     public QueueToken? Token { get; set; }
 }
