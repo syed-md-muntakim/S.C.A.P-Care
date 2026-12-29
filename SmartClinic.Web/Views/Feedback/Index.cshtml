@@ -1,0 +1,131 @@
+@model FeedbackIndexViewModel
+@{
+    var isPatient = Model.Role == Roles.Patient;
+    var isAdmin = Model.Role == Roles.Admin;
+    ViewData["Title"] = isPatient ? "My Feedback" : isAdmin ? "Patient Feedback" : "My Reviews";
+    var f = Model.Filter;
+    var export = new ExportLinks("feedback", new Dictionary<string, string?> { ["From"] = f.From?.Iso(), ["To"] = f.To?.Iso(), ["DoctorId"] = isAdmin ? f.DoctorId : null }, "Export");
+}
+@section Styles { <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1">@ViewData["Title"]</h3>
+            <p class="text-muted mb-0">@(isPatient ? "Rate your completed visits and see what you wrote." : isAdmin ? "All patient reviews. Hide a review that breaks the rules." : "What patients say about you. You can reply once to each review.")</p>
+        </div>
+        @if (!isPatient) { <partial name="_ExportButtons" model="export" /> }
+    </div>
+
+    @if (isPatient && Model.Pending.Any())
+    {
+        <div class="card mb-3"><div class="card-header fw-semibold"><i class="bi bi-star"></i> Waiting for your rating</div>
+            <ul class="list-group list-group-flush">
+            @foreach (var p in Model.Pending)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <span><strong>@p.DoctorName</strong> <span class="text-muted small">@p.Specialty &middot; @p.Date.Pretty()</span></span>
+                    <a asp-action="Create" asp-route-appointmentId="@p.AppointmentId" class="btn btn-sm btn-clinic">Rate</a>
+                </li>
+            }
+            </ul>
+        </div>
+    }
+
+    @if (!isPatient)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><div class="an-tile text-center">
+                <div class="an-value">@(Model.Count == 0 ? "-" : Model.Average.ToString("0.0"))</div>
+                <div><partial name="_Stars" model="(int)Math.Round(Model.Average)" /></div>
+                <div class="an-label mt-1">@Model.Count review@(Model.Count == 1 ? "" : "s")</div>
+            </div></div>
+            <div class="col-md-8"><div class="an-tile">
+                @for (var star = 5; star >= 1; star--)
+                {
+                    var n = Model.Distribution[star - 1];
+                    var pct = Model.Count == 0 ? 0 : n * 100 / Model.Count;
+                    <div class="rating-bar"><span style="width:2.2rem">@star &#9733;</span><span class="bar"><span style="width:@(pct)%"></span></span><span style="width:2rem" class="text-end">@n</span></div>
+                }
+            </div></div>
+        </div>
+    }
+
+    <div class="card card-body mb-3">
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            @if (isAdmin)
+            {
+                <div class="col-md-3"><label class="form-label small mb-1">Doctor</label>
+                    <select name="DoctorId" class="form-select form-select-sm" asp-items="Model.Doctors"><option value="">All doctors</option></select></div>
+            }
+            <div class="col-md-2"><label class="form-label small mb-1">Stars</label>
+                <select name="Rating" class="form-select form-select-sm">
+                    <option value="">Any</option>
+                    @for (var i = 5; i >= 1; i--) { <option value="@i" selected="@(f.Rating == i)">@i</option> }
+                </select></div>
+            <div class="col-md-2"><label class="form-label small mb-1">From</label><input type="date" name="From" value="@f.From?.Iso()" class="form-control form-control-sm" /></div>
+            <div class="col-md-2"><label class="form-label small mb-1">To</label><input type="date" name="To" value="@f.To?.Iso()" class="form-control form-control-sm" /></div>
+            @if (isAdmin)
+            {
+                <div class="col-md-2"><label class="form-label small mb-1">Show</label>
+                    <select name="Visibility" class="form-select form-select-sm">
+                        <option value="all" selected="@(f.Visibility == "all")">All</option>
+                        <option value="visible" selected="@(f.Visibility == "visible")">Visible</option>
+                        <option value="hidden" selected="@(f.Visibility == "hidden")">Hidden</option>
+                    </select></div>
+            }
+            <div class="col-md-3"><label class="form-label small mb-1">Search comments</label><input name="Q" value="@f.Q" class="form-control form-control-sm" /></div>
+            <div class="col-auto d-flex gap-2"><button class="btn btn-clinic btn-sm">Filter</button><a asp-action="Index" class="btn btn-outline-clinic btn-sm">Reset</a></div>
+        </form>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="card card-body text-center text-muted py-5">No reviews yet.</div>
+    }
+    @foreach (var r in Model.Items)
+    {
+        <div class="card review-card mb-3 @(r.IsHidden ? "hidden-review" : "")"><div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <partial name="_Stars" model="r.Rating" />
+                    @if (r.IsHidden) { <span class="badge bg-secondary ms-1">Hidden</span> }
+                    <div class="small text-muted">
+                        @(isPatient ? r.DoctorName : r.PatientName)@(isAdmin ? " about " + r.DoctorName : "")
+                        &middot; visit on @r.VisitDate.Pretty() &middot; reviewed @r.CreatedAt.ToString("dd MMM yyyy")
+                    </div>
+                </div>
+                <div class="d-flex gap-2 align-items-start">
+                    @if (r.CanEdit) { <a asp-action="Create" asp-route-appointmentId="@r.AppointmentId" class="btn btn-sm btn-outline-clinic">Edit</a> }
+                </div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(r.Comment)) { <p class="mt-2 mb-2">@r.Comment</p> }
+            @if (!string.IsNullOrEmpty(r.DoctorReply))
+            {
+                <div class="doctor-reply mt-2"><div class="small text-muted mb-1"><i class="bi bi-reply"></i> Doctor's reply@(r.RepliedAt is { } at ? " - " + at.ToString("dd MMM yyyy") : "")</div>@r.DoctorReply</div>
+            }
+            @if (r.IsHidden && !string.IsNullOrEmpty(r.HiddenReason)) { <div class="small text-muted mt-2">Hidden because: @r.HiddenReason</div> }
+
+            @if (r.CanReply)
+            {
+                <form asp-action="Reply" asp-route-id="@r.Id" method="post" class="mt-2 d-flex gap-2">
+                    <input name="reply" maxlength="1000" class="form-control form-control-sm" placeholder="Write a reply (one reply per review)" required />
+                    <button class="btn btn-sm btn-clinic">Reply</button>
+                </form>
+            }
+            @if (r.CanModerate)
+            {
+                @if (r.IsHidden)
+                {
+                    <form asp-action="SetHidden" asp-route-id="@r.Id" asp-route-hidden="false" method="post" class="mt-2"><button class="btn btn-sm btn-outline-clinic">Show again</button></form>
+                }
+                else
+                {
+                    <form asp-action="SetHidden" asp-route-id="@r.Id" asp-route-hidden="true" method="post" class="mt-2 d-flex gap-2">
+                        <input name="reason" maxlength="300" class="form-control form-control-sm" placeholder="Reason for hiding" required />
+                        <button class="btn btn-sm btn-outline-danger text-nowrap">Hide review</button>
+                    </form>
+                }
+            }
+        </div></div>
+    }
+</div>
