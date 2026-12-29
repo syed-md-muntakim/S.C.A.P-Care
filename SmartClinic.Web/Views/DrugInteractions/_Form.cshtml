@@ -1,0 +1,21 @@
+@model DrugRuleFormViewModel
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="GroupA" class="form-label"></label><input asp-for="GroupA" class="form-control" /><span asp-validation-for="GroupA" class="text-danger small"></span></div>
+        <div class="col-md-8"><label asp-for="TermsA" class="form-label"></label><input asp-for="TermsA" class="form-control" placeholder="warfarin" /><span asp-validation-for="TermsA" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="GroupB" class="form-label"></label><input asp-for="GroupB" class="form-control" /><span asp-validation-for="GroupB" class="text-danger small"></span></div>
+        <div class="col-md-8"><label asp-for="TermsB" class="form-label"></label><input asp-for="TermsB" class="form-control" placeholder="ibuprofen, diclofenac, naproxen" /><span asp-validation-for="TermsB" class="text-danger small"></span></div>
+        <div class="col-md-4">
+            <label asp-for="Severity" class="form-label"></label>
+            <select asp-for="Severity" class="form-select" asp-items="Html.GetEnumSelectList<InteractionSeverity>()"></select>
+            <div class="form-text">Major and Contraindicated make the doctor confirm and give a reason.</div>
+        </div>
+        <div class="col-12"><label asp-for="Effect" class="form-label"></label><textarea asp-for="Effect" class="form-control" rows="2"></textarea><span asp-validation-for="Effect" class="text-danger small"></span></div>
+        <div class="col-12"><label asp-for="Management" class="form-label"></label><textarea asp-for="Management" class="form-control" rows="2"></textarea></div>
+        <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+    </div>
+    <p class="form-text mt-2">A medicine belongs to a group when its generic name or brand name contains one of the words listed for the group.</p>
+    <div class="d-flex gap-2 mt-2"><button class="btn btn-clinic">Save</button><a asp-action="Index" class="btn btn-outline-clinic">Back</a></div>
+</form>
