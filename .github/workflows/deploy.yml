@@ -22,5 +22,5 @@ jobs:
         with:
           server: ${{ secrets.site123073.siteasp.net }}
           username: ${{ secrets.site123073 }}
-          password: ${{ secrets.m@5X3nG=rQ?6 }}
+          password: ${{ secrets.m25X3nG1rQ06 }}
           local-dir: ./publish/
