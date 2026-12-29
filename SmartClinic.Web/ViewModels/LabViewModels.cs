@@ -138,4 +138,5 @@ public class LabOrderDetailsViewModel
     public string Role { get; set; } = string.Empty;
     public bool CanCollect { get; set; }
     public bool CanCancel { get; set; }
+    public LabResultsView? Results { get; set; }
 }
