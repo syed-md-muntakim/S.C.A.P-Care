@@ -30,10 +30,11 @@ public class EmrService : IEmrService
     private readonly IAppointmentRepository _appts;
     private readonly ILabRepository _lab;
     private readonly IPatientAccountService _patients;
+    private readonly IPrescriptionRepository _rx;
 
-    public EmrService(IVisitRepository visits, IAppointmentRepository appts, ILabRepository lab, IPatientAccountService patients)
+    public EmrService(IVisitRepository visits, IAppointmentRepository appts, ILabRepository lab, IPatientAccountService patients, IPrescriptionRepository rx)
     {
-        _visits = visits; _appts = appts; _lab = lab; _patients = patients;
+        _visits = visits; _appts = appts; _lab = lab; _patients = patients; _rx = rx;
     }
 
     // ------------------------------------------------------------------ doctor: find a patient
@@ -163,6 +164,9 @@ public class EmrService : IEmrService
         if (!canRead) return null;
 
         var labs = await _lab.OrdersForVisitAsync(v.Id);
+        var rxList = await _rx.ForVisitAsync(v.Id);
+        var rx = rxList.FirstOrDefault(r => r.Status != PrescriptionStatus.Cancelled);
+        if (role == Roles.Patient && rx is { Status: PrescriptionStatus.Draft }) rx = null;
         return new VisitDetailsViewModel
         {
             Id = v.Id, Role = role, Status = v.Status, VisitDate = v.VisitDate, FinalizedAt = v.FinalizedAt,
@@ -178,6 +182,12 @@ public class EmrService : IEmrService
                 Id = o.Id, Number = o.OrderNumber, Status = o.Status, OrderedAt = o.OrderedAt,
                 TestNames = string.Join(", ", o.Items.OrderBy(i => i.Id).Select(i => i.TestName))
             }).ToList(),
+            Prescription = rx is null ? null : new VisitRxBrief
+            {
+                Id = rx.Id, Number = rx.PrescriptionNumber, Status = rx.Status,
+                Medicines = string.Join(", ", rx.Items.OrderBy(i => i.Id).Select(i => i.DrugName))
+            },
+            CanWritePrescription = isOwner && rx is null,
             CanEdit = isOwner && v.Status == VisitStatus.Draft,
             CanOrderLab = isOwner
         };
