@@ -1,0 +1,128 @@
+@model PrescriptionFormViewModel
+@{
+    ViewData["Title"] = "Prescription";
+    var freqs = PrescriptionOptions.Frequencies;
+}
+@section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" /> }
+<div class="container py-4" style="max-width:960px">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a asp-controller="Emr" asp-action="Details" asp-route-id="@Model.VisitId" class="link-clinic small"><i class="bi bi-arrow-left"></i> Back to visit</a>
+        <h4 class="mb-0">@(Model.Id is null ? "New prescription" : "Edit draft " + Model.Number)</h4>
+    </div>
+    <partial name="_Alerts" />
+    <partial name="~/Views/Emr/_PatientBanner.cshtml" model="Model.Patient" />
+    <div class="small text-muted mb-3">Visit of @Model.VisitDate.Pretty()@(string.IsNullOrWhiteSpace(Model.Diagnosis) ? "" : " - Diagnosis: " + Model.Diagnosis)</div>
+
+    <form asp-action="Save" method="post" id="rxForm" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="VisitId" />
+        <input type="hidden" asp-for="Number" />
+
+        <div id="rxItems">
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                <div class="rx-row" data-row>
+                    <input type="hidden" name="Items[@i].MedicineId" value="@Model.Items[i].MedicineId" data-f="MedicineId" />
+                    <input type="hidden" name="Items[@i].GenericName" value="@Model.Items[i].GenericName" data-f="GenericName" />
+                    <input type="hidden" name="Items[@i].DosageForm" value="@Model.Items[i].DosageForm" data-f="DosageForm" />
+                    <div class="row g-2">
+                        <div class="col-md-5 position-relative">
+                            <label class="form-label small mb-0">Medicine</label>
+                            <input name="Items[@i].DrugName" value="@Model.Items[i].DrugName" class="form-control" maxlength="150" autocomplete="off" data-f="DrugName" placeholder="Type to search the clinic medicines, or enter any name" />
+                            <div class="list-group rx-list d-none" data-suggest></div>
+                            <span asp-validation-for="Items[i].DrugName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-0">Strength</label>
+                            <input name="Items[@i].Strength" value="@Model.Items[i].Strength" class="form-control" maxlength="80" data-f="Strength" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0">Dose</label>
+                            <input name="Items[@i].Dose" value="@Model.Items[i].Dose" class="form-control" maxlength="60" data-f="Dose" placeholder="e.g. 1 tablet" />
+                            <span asp-validation-for="Items[i].Dose" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0">How often</label>
+                            <select name="Items[@i].Frequency" class="form-select" data-f="Frequency">
+                                <option value="">Choose...</option>
+                                @foreach (var f in freqs) { <option value="@f" selected="@(Model.Items[i].Frequency == f)">@f</option> }
+                            </select>
+                            <span asp-validation-for="Items[i].Frequency" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-0">Days</label>
+                            <input type="number" min="1" max="365" name="Items[@i].DurationDays" value="@Model.Items[i].DurationDays" class="form-control" data-f="DurationDays" />
+                            <span asp-validation-for="Items[i].DurationDays" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0">Instructions</label>
+                            <input name="Items[@i].Instructions" value="@Model.Items[i].Instructions" class="form-control" maxlength="150" data-f="Instructions" placeholder="e.g. after meals" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end"><button type="button" class="btn btn-outline-danger w-100" data-remove title="Remove"><i class="bi bi-trash"></i></button></div>
+                    </div>
+                </div>
+            }
+        </div>
+        <button type="button" class="btn btn-outline-clinic mb-3" id="addRow"><i class="bi bi-plus-lg"></i> Add medicine</button>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="2" maxlength="1000"></textarea>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-shield-exclamation"></i> Safety check</span>
+                <button type="button" class="btn btn-sm btn-outline-clinic" id="checkBtn">Check now</button>
+            </div>
+            <div class="card-body">
+                <div id="checkResult" class="small text-muted">The check runs when you add a medicine and again when you issue. It looks at interactions between the medicines, the patient's current medicines and the recorded allergies.</div>
+                <div id="overrideBox" class="d-none mt-3">
+                    <div class="form-check mb-2">
+                        <input asp-for="Acknowledge" class="form-check-input" />
+                        <label asp-for="Acknowledge" class="form-check-label"></label>
+                    </div>
+                    <label asp-for="OverrideReason" class="form-label"></label>
+                    <textarea asp-for="OverrideReason" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" name="issue" value="false" class="btn btn-outline-clinic"><i class="bi bi-save"></i> Save draft</button>
+            <button type="submit" name="issue" value="true" class="btn btn-clinic" onclick="return confirm('Issue this prescription? An issued prescription cannot be edited.');"><i class="bi bi-check2-circle"></i> Issue prescription</button>
+        </div>
+    </form>
+</div>
+<template id="rxTemplate">
+    <div class="rx-row" data-row>
+        <input type="hidden" name="Items[__i__].MedicineId" data-f="MedicineId" />
+        <input type="hidden" name="Items[__i__].GenericName" data-f="GenericName" />
+        <input type="hidden" name="Items[__i__].DosageForm" data-f="DosageForm" />
+        <div class="row g-2">
+            <div class="col-md-5 position-relative">
+                <label class="form-label small mb-0">Medicine</label>
+                <input name="Items[__i__].DrugName" class="form-control" maxlength="150" autocomplete="off" data-f="DrugName" placeholder="Type to search the clinic medicines, or enter any name" />
+                <div class="list-group rx-list d-none" data-suggest></div>
+            </div>
+            <div class="col-md-3"><label class="form-label small mb-0">Strength</label><input name="Items[__i__].Strength" class="form-control" maxlength="80" data-f="Strength" /></div>
+            <div class="col-md-4"><label class="form-label small mb-0">Dose</label><input name="Items[__i__].Dose" class="form-control" maxlength="60" data-f="Dose" placeholder="e.g. 1 tablet" /></div>
+            <div class="col-md-4">
+                <label class="form-label small mb-0">How often</label>
+                <select name="Items[__i__].Frequency" class="form-select" data-f="Frequency">
+                    <option value="">Choose...</option>
+                    @foreach (var f in freqs) { <option value="@f">@f</option> }
+                </select>
+            </div>
+            <div class="col-md-3"><label class="form-label small mb-0">Days</label><input type="number" min="1" max="365" name="Items[__i__].DurationDays" value="5" class="form-control" data-f="DurationDays" /></div>
+            <div class="col-md-4"><label class="form-label small mb-0">Instructions</label><input name="Items[__i__].Instructions" class="form-control" maxlength="150" data-f="Instructions" placeholder="e.g. after meals" /></div>
+            <div class="col-md-1 d-flex align-items-end"><button type="button" class="btn btn-outline-danger w-100" data-remove title="Remove"><i class="bi bi-trash"></i></button></div>
+        </div>
+    </div>
+</template>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>window.rxConfig = { visitId: @Model.VisitId, prescriptionId: @(Model.Id?.ToString() ?? "null"), checkUrl: '@Url.Action("Check", "Prescriptions")', medicinesUrl: '@Url.Action("Medicines", "Prescriptions")' };</script>
+    <script src="~/js/prescription-form.js" asp-append-version="true"></script>
+}
