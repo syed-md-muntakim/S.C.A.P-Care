@@ -1,0 +1,2 @@
+@model int
+<span class="stars" aria-label="@Model out of 5 stars">@for (var i = 1; i <= 5; i++) { <span class="@(i <= Model ? "" : "off")">&#9733;</span> }</span>
