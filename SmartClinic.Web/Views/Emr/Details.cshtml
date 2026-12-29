@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Visit " + Model.VisitDate.Pretty();
     var export = new ExportLinks("visit", new Dictionary<string, string?> { ["Id"] = Model.Id.ToString() }, "Export");
-    string LabClass(LabOrderStatus s) => s switch { LabOrderStatus.Ordered => "bg-primary", LabOrderStatus.SampleCollected => "bg-info text-dark", LabOrderStatus.Completed => "bg-success", _ => "bg-secondary" };
+    string LabClass(LabOrderStatus s) => s switch { LabOrderStatus.Ordered => "bg-primary", LabOrderStatus.SampleCollected => "bg-info text-dark", LabOrderStatus.Completed => "bg-success", LabOrderStatus.ResultsUploaded => "bg-warning text-dark", _ => "bg-secondary" };
 }
 @section Styles { <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" /> }
 <div class="container py-4" style="max-width:960px">
@@ -11,6 +11,7 @@
         <div class="d-flex flex-wrap gap-2">
             @if (Model.CanEdit) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic"><i class="bi bi-pencil"></i> Continue editing</a> }
             @if (Model.CanOrderLab) { <a asp-controller="Lab" asp-action="Index" asp-route-visitId="@Model.Id" class="btn btn-outline-clinic"><i class="bi bi-clipboard2-pulse"></i> Order lab tests</a> }
+            @if (Model.CanWritePrescription) { <a asp-controller="Prescriptions" asp-action="Write" asp-route-visitId="@Model.Id" class="btn btn-outline-clinic"><i class="bi bi-prescription2"></i> Write prescription</a> }
             <button type="button" class="btn btn-outline-clinic" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
             @if (Model.Status == VisitStatus.Finalized) { <partial name="_ExportButtons" model="export" /> }
         </div>
@@ -54,6 +55,15 @@
         }
         @if (Model.FollowUpDate is { } fu) { <div class="mb-0"><div class="small text-uppercase text-muted">Follow-up</div><div>@fu.Pretty()</div></div> }
     </div></div>
+
+    @if (Model.Prescription is { } rxb)
+    {
+        <div class="card mb-3"><div class="card-header fw-semibold">Prescription</div><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><a asp-controller="Prescriptions" asp-action="Details" asp-route-id="@rxb.Id" class="link-clinic fw-semibold">@rxb.Number</a>
+                <span class="badge @(rxb.Status == PrescriptionStatus.Issued ? "bg-success" : "bg-warning text-dark") ms-1">@rxb.Status</span>
+                <div class="small text-muted">@rxb.Medicines</div></div>
+        </div></div>
+    }
 
     @if (Model.LabOrders.Any())
     {
