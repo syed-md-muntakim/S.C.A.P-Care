@@ -96,6 +96,14 @@ public class VisitLabBrief
     public DateTime OrderedAt { get; set; }
 }
 
+public class VisitRxBrief
+{
+    public int Id { get; set; }
+    public string Number { get; set; } = string.Empty;
+    public PrescriptionStatus Status { get; set; }
+    public string Medicines { get; set; } = string.Empty;
+}
+
 public class VisitDetailsViewModel
 {
     public int Id { get; set; }
@@ -126,6 +134,8 @@ public class VisitDetailsViewModel
     public int? OxygenSaturation { get; set; }
 
     public List<VisitLabBrief> LabOrders { get; set; } = new();
+    public VisitRxBrief? Prescription { get; set; }
+    public bool CanWritePrescription { get; set; }
     public bool CanEdit { get; set; }
     public bool CanOrderLab { get; set; }
 }
