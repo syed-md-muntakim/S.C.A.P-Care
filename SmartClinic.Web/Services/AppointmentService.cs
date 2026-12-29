@@ -1,6 +1,7 @@
- using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SmartClinic.Web.Common;
 using SmartClinic.Web.Models;
 using SmartClinic.Web.Repositories;
@@ -29,10 +30,13 @@ public class AppointmentService : IAppointmentService
     private readonly IScheduleService _schedule;
     private readonly UserManager<ApplicationUser> _users;
     private readonly ITelemedicineService _tele;
+    private readonly IFeedbackRepository _feedback;
+    private readonly AppointmentPolicy _policy;
 
-    public AppointmentService(IAppointmentRepository appts, IScheduleService schedule, UserManager<ApplicationUser> users, ITelemedicineService tele)
+    public AppointmentService(IAppointmentRepository appts, IScheduleService schedule, UserManager<ApplicationUser> users, ITelemedicineService tele,
+        IFeedbackRepository feedback, IOptions<AppointmentPolicy> policy)
     {
-        _appts = appts; _schedule = schedule; _users = users; _tele = tele;
+        _appts = appts; _schedule = schedule; _users = users; _tele = tele; _feedback = feedback; _policy = policy.Value;
     }
 
     // ------------------------------------------------------------------ dropdowns
@@ -134,6 +138,7 @@ public class AppointmentService : IAppointmentService
         }
 
         var list = await _appts.QueryAsync(f);
+        var rated = role == Roles.Patient ? await _feedback.RatedAppointmentIdsAsync(list.Where(a => a.Status == AppointmentStatus.Completed).Select(a => a.Id)) : new HashSet<int>();
         var items = list.Select(a => new AppointmentListItem
         {
             Id = a.Id, DoctorId = a.DoctorId,
@@ -144,7 +149,13 @@ public class AppointmentService : IAppointmentService
             CanGetToken = a.Status == AppointmentStatus.Booked && a.AppointmentDate == today && a.Token is null,
             Mode = a.Mode,
             CanJoin = a.Mode == ConsultationMode.Video && a.Status == AppointmentStatus.Booked
-                      && TelemedicineWindow.IsOpen(a.AppointmentDate, a.StartTime, a.EndTime)
+                      && TelemedicineWindow.IsOpen(a.AppointmentDate, a.StartTime, a.EndTime),
+            CanCancel = AppointmentRules.CanCancel(a, role, _policy).Allowed,
+            CanReschedule = AppointmentRules.CanReschedule(a, role, _policy).Allowed,
+            CanNoShow = role != Roles.Patient && a.Status == AppointmentStatus.Booked && AppointmentRules.HoursLeft(a) <= 0
+                        && a.Token?.Status is null or TokenStatus.Waiting or TokenStatus.Skipped,
+            CanRate = role == Roles.Patient && a.Status == AppointmentStatus.Completed && !rated.Contains(a.Id),
+            RescheduleCount = a.RescheduleCount
         }).ToList();
 
         return new AppointmentIndexViewModel

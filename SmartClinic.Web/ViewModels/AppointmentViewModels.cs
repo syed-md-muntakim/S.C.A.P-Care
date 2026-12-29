@@ -1,4 +1,4 @@
- using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SmartClinic.Web.Models;
 
@@ -58,6 +58,11 @@ public class AppointmentListItem
     public bool CanGetToken { get; set; }
     public ConsultationMode Mode { get; set; }
     public bool CanJoin { get; set; }
+    public bool CanCancel { get; set; }
+    public bool CanReschedule { get; set; }
+    public bool CanNoShow { get; set; }
+    public bool CanRate { get; set; }
+    public int RescheduleCount { get; set; }
 }
 
 public class AppointmentIndexViewModel
