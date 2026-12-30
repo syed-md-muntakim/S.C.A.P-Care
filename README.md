@@ -51,26 +51,10 @@ dotnet tool uninstall --global dotnet-ef
 
 dotnet tool install --global dotnet-ef --version 10.0.*
 
-dotnet ef migrations add InitialCreate
-
-dotnet ef migrations add FoundationSprint1
-
-dotnet ef migrations add Sprint2Operations
-
-dotnet ef migrations add Sprint2Billing
-
 dotnet ef database update
 
 dotnet run
 
 # Open http://localhost:5080/ in your browser...
-
-
-# Quick test after it runs
-
-Admin: admin / @dmin123 shows Foundation links such as “Doctors & Schedules” and “Patient Accounts”.
-
-Demo doctors: dr.rahman and dr.sultana (Doctor@123) and patient1 (Patient@123) come from the Foundation seeder.
-
 
 ---------------------------------------------------------------------------------
